@@ -359,6 +359,17 @@ function renderRising(){if(!HOTD.regions[HR])HR='KR';const all=(HOTD.regions[HR]
  $('#out').innerHTML=h;mosaic()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hf]');if(b){HF=b.dataset.hf;renderRising();return}const r=e.target.closest('[data-hr]');if(r&&!r.disabled){HR=r.dataset.hr;store.set('tr_hr',HR);HF='all';renderRising()}});
 
+/* 홈 화면 앱 설치 (PWA) */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let INSTP=null;
+function instBar(kind){if(STANDALONE||innerWidth>800||$('#instb'))return;const t=store.get('tr_inst',0);if(t&&Date.now()-t<7*864e5)return;
+ const ios=kind==='ios',d=document.createElement('div');d.id='instb';d.className='instb';
+ d.innerHTML='<img src="/icons/icon-192.png" alt=""><div><b>떡상 레이더 앱으로 설치</b><span>'+(ios?'아래 <em>공유 버튼</em>을 누르고 <em>홈 화면에 추가</em>를 고르세요':'지금 뜨는 영상을 폰에서 바로 확인')+'</span></div>'+(ios?'':'<button class="pill dark" id="instgo">설치</button>')+'<button class="ix" id="instx" aria-label="닫기">✕</button>';
+ document.body.appendChild(d);$('#instx').onclick=()=>{store.set('tr_inst',Date.now());d.remove()};
+ if(!ios)$('#instgo').onclick=async()=>{if(!INSTP)return;INSTP.prompt();const r=await INSTP.userChoice.catch(()=>({}));INSTP=null;d.remove();if(r&&r.outcome==='accepted')toast('설치했습니다. 홈 화면의 떡상레이더 아이콘으로 여세요')}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e;setTimeout(()=>instBar('android'),2500)});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!STANDALONE&&/safari/i.test(navigator.userAgent)&&!/crios|fxios|kakaotalk|naver|instagram|fban/i.test(navigator.userAgent))setTimeout(()=>instBar('ios'),3000);
+
 /* 오늘의 떡상 (홈) */
 function cardLocked(v,i){const bars=n=>'<span class="bar" style="width:'+n+'em"></span>';return '<div class="card lk"><a class="th" href="/pro/"><canvas class="mz" data-seed="'+((i||0)+7)+'" width="16" height="9"></canvas><span class="xb">구독자 대비 ??배</span><span class="lkb">플러스</span></a><div class="cm"><span class="cav"></span><div><span class="t">'+bars(9)+bars(6)+'</span><span class="chn">'+bars(5)+'</span><span class="sm">'+bars(8)+'</span></div></div></div>'}
 function mosaic(){const P=['#3a1d22','#4a2a1f','#23303f','#2f3a2a','#3d3524','#2a2440','#45302c','#1f3736','#3b2b3f','#50402a'];document.querySelectorAll('canvas.mz').forEach(c=>{const x=c.getContext('2d');let r=(+c.dataset.seed||1)*9301%233280;const rnd=()=>(r=(r*9301+49297)%233280)/233280;const base=Math.floor(rnd()*P.length);for(let y=0;y<9;y++)for(let i=0;i<16;i++){x.fillStyle=P[(base+Math.floor(rnd()*3))%P.length];x.globalAlpha=.55+rnd()*.45;x.fillRect(i,y,1,1)}x.globalAlpha=1})}

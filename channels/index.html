@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>채널 찾기 | 떡상 레이더</title><meta name="description" content="키워드로 유튜브 채널을 찾아 구독자, 동영상 수, 동영상당 평균 조회수를 비교합니다."><link rel="canonical" href="https://tteoksang.com/channels/">
 <meta property="og:type" content="website"><meta property="og:title" content="채널 찾기 | 떡상 레이더"><meta property="og:description" content="키워드로 유튜브 채널을 찾아 구독자, 동영상 수, 동영상당 평균 조회수를 비교합니다."><meta property="og:url" content="https://tteoksang.com/channels/"><meta property="og:site_name" content="떡상 레이더">
-<meta name="naver-site-verification" content="434cbbf3b2f42a342dcf0327e07fa67908d1ddbf"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap">
+<meta name="naver-site-verification" content="434cbbf3b2f42a342dcf0327e07fa67908d1ddbf"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f0f0f"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="떡상레이더"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0f0f0f;--ink:#f1f1f1;--sub:#aaaaaa;--mut:#717171;--line:#303030;--chip:#272727;--chiph:#3f3f3f;--hov:#1a1a1a;--self:#2a1215;--link:#ff4e45;--red:#ff0033;--pri:#ff0033;--prih:#d9002b}
 [hidden]{display:none!important}*{box-sizing:border-box;min-width:0}
@@ -151,6 +151,8 @@ body.noscroll{overflow:hidden}
 .kp.rv{grid-template-columns:repeat(4,minmax(0,1fr))}.kp.rv b{font-size:19px}.rvn{font-size:12px;color:var(--mut);margin:-6px 0 20px;line-height:1.6}
 @media(max-width:700px){.rtabs{width:100%}.rtabs button{flex:1;justify-content:center;padding:9px 6px;font-size:14px}}
 @media(max-width:1100px){.kp.rv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.instb{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-radius:16px;background:#1f1410;border:1px solid rgba(255,100,0,.55);box-shadow:0 8px 30px rgba(0,0,0,.6),0 0 18px rgba(255,80,0,.25);animation:instin .35s ease-out}.instb img{width:40px;height:40px;border-radius:10px;flex:none}.instb div{flex:1;min-width:0}.instb b{display:block;font-size:14px}.instb span{font-size:12px;color:#ffd9b8}.instb em{font-style:normal;color:#ffb000;font-weight:700}.instb .ix{border:0;background:none;color:var(--sub);font-size:16px;padding:6px;cursor:pointer}
+@keyframes instin{from{transform:translateY(120%);opacity:0}}
 </style></head><body data-view="channels">
 <header class="mh"><button class="hb" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="logo" href="/"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ff0033"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M16 16 24.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="11" r="2.4" fill="#ffd400"/></svg><span>떡상레이더</span><sup>KR</sup></a>
 <div class="sf"><form id="f-q" action="/search/" role="search"><input id="q" name="q" type="search" placeholder="검색" autocomplete="off"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button></form></div><span class="beta">무료 베타</span></header>
@@ -515,6 +517,17 @@ function renderRising(){if(!HOTD.regions[HR])HR='KR';const all=(HOTD.regions[HR]
  h+='<p class="dnote">순위는 떡상 레이더가 매시간 YouTube 공개 조회수를 받아, 지난번보다 늘어난 조회수를 걸린 시간으로 나눠 계산한 값입니다(YouTube 제공 지표 아님). 이번에 처음 잡힌 영상은 게시 후 평균 속도로 표시합니다. 나라별 유튜브 인기 차트와 최근 업로드를 바탕으로 하며, 게시 3일 이내 영상만(한국은 한국어 제목, 일본은 일본어 제목) 한 채널당 2개까지 보여 줍니다.</p>';
  $('#out').innerHTML=h;mosaic()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-hf]');if(b){HF=b.dataset.hf;renderRising();return}const r=e.target.closest('[data-hr]');if(r&&!r.disabled){HR=r.dataset.hr;store.set('tr_hr',HR);HF='all';renderRising()}});
+
+/* 홈 화면 앱 설치 (PWA) */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;let INSTP=null;
+function instBar(kind){if(STANDALONE||innerWidth>800||$('#instb'))return;const t=store.get('tr_inst',0);if(t&&Date.now()-t<7*864e5)return;
+ const ios=kind==='ios',d=document.createElement('div');d.id='instb';d.className='instb';
+ d.innerHTML='<img src="/icons/icon-192.png" alt=""><div><b>떡상 레이더 앱으로 설치</b><span>'+(ios?'아래 <em>공유 버튼</em>을 누르고 <em>홈 화면에 추가</em>를 고르세요':'지금 뜨는 영상을 폰에서 바로 확인')+'</span></div>'+(ios?'':'<button class="pill dark" id="instgo">설치</button>')+'<button class="ix" id="instx" aria-label="닫기">✕</button>';
+ document.body.appendChild(d);$('#instx').onclick=()=>{store.set('tr_inst',Date.now());d.remove()};
+ if(!ios)$('#instgo').onclick=async()=>{if(!INSTP)return;INSTP.prompt();const r=await INSTP.userChoice.catch(()=>({}));INSTP=null;d.remove();if(r&&r.outcome==='accepted')toast('설치했습니다. 홈 화면의 떡상레이더 아이콘으로 여세요')}}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INSTP=e;setTimeout(()=>instBar('android'),2500)});
+if(/iphone|ipad|ipod/i.test(navigator.userAgent)&&!STANDALONE&&/safari/i.test(navigator.userAgent)&&!/crios|fxios|kakaotalk|naver|instagram|fban/i.test(navigator.userAgent))setTimeout(()=>instBar('ios'),3000);
 
 /* 오늘의 떡상 (홈) */
 function cardLocked(v,i){const bars=n=>'<span class="bar" style="width:'+n+'em"></span>';return '<div class="card lk"><a class="th" href="/pro/"><canvas class="mz" data-seed="'+((i||0)+7)+'" width="16" height="9"></canvas><span class="xb">구독자 대비 ??배</span><span class="lkb">플러스</span></a><div class="cm"><span class="cav"></span><div><span class="t">'+bars(9)+bars(6)+'</span><span class="chn">'+bars(5)+'</span><span class="sm">'+bars(8)+'</span></div></div></div>'}
