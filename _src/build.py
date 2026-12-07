@@ -88,19 +88,22 @@ page('guide/', '가이드 - 채널 대비·구독자 대비 계산 기준 | 떡�
 <h2>이용 한도</h2><p>YouTube API 사용량 때문에 무료 이용자는 키워드 검색(동영상·채널) 하루 1회, 채널 분석 하루 1회까지 이용할 수 있습니다. 인기 동영상은 한도 없이 볼 수 있습니다.</p></div>""")
 
 
-# ---- Pro 요금
-page('pro/', 'Pro 요금 | 떡상 레이더', '떡상 레이더 Pro: 15개 분야 떡상 영상 전체, 작은 채널 필터, 매일 아침 알림, 검색 무제한. 월 9,900원.', """<div class="pro">
+# ---- 요금제 (베이직 무료 → 플러스 → 프로)
+page('pro/', '요금제 | 떡상 레이더', '떡상 레이더 요금제: 베이직(무료), 플러스 월 9,900원(15개 분야 떡상 영상 전체·작은 채널 필터), 프로 월 19,900원(검색 넉넉·매일 아침 떡상 메일·경쟁 채널 알림).', """<div class="pro">
 <div class="phero"><h1>다음 영상 주제,<br><em>감 말고 데이터로</em> 고르세요</h1><p>매일 아침 한국 유튜브에서 구독자보다 훨씬 많이 터진 영상을 분야별로 모아 드립니다.</p></div>
 <div class="plans">
-<div class="plan"><h2>무료</h2><div class="price">0원</div><ul><li>오늘의 떡상 영상 1개 공개</li><li>키워드 검색 하루 1회</li><li>채널 분석 하루 1회</li><li>인기 동영상 차트</li><li>보관함</li></ul><a class="pbtn" href="/">무료로 쓰기</a></div>
-<div class="plan hot"><span class="rec">추천</span><h2>Pro</h2><div class="price">9,900원<small> / 월</small></div><div class="yr">1년 결제 99,000원 (2개월 무료)</div><ul><li><b>15개 분야 떡상 영상 전체</b> (분야당 최대 30개, 매일 갱신)</li><li><b>구독자 1만 이하 작은 채널만</b> 골라 보기</li><li><b>매일 아침 내 분야 알림</b></li><li>키워드 검색 하루 20회 · 채널 분석 하루 30회</li><li>경쟁 채널 등록 후 새 떡상 영상 알림</li></ul><span class="pbtn dark" aria-disabled="true">출시 준비 중</span><p class="soon">결제 기능 준비 중입니다. 출시되면 7일 무료 체험으로 시작할 수 있습니다.</p></div>
+<div class="plan"><h2>베이직</h2><div class="price">무료</div><div class="yr">가입 없이 바로</div><ul><li>오늘의 떡상 영상 1개 공개</li><li>키워드 검색 하루 1회</li><li>채널 분석 하루 1회</li><li>인기 동영상 차트</li><li>보관함</li></ul><a class="pbtn" href="/">무료로 쓰기</a></div>
+<div class="plan hot"><span class="rec">추천</span><h2>플러스</h2><div class="price">9,900원<small> / 월</small></div><div class="yr">1년 결제 99,000원 (2개월 무료)</div><ul><li><b>15개 분야 떡상 영상 전체</b> (롱폼·쇼츠, 분야당 최대 30개, 매일 갱신)</li><li><b>구독자 1만 이하 작은 채널만</b> 골라 보기</li><li>키워드 검색 하루 10회</li><li>채널 분석 하루 10회</li><li>베이직 기능 전부</li></ul><span class="pbtn dark" aria-disabled="true">출시 준비 중</span></div>
+<div class="plan"><h2>프로</h2><div class="price">19,900원<small> / 월</small></div><div class="yr">1년 결제 199,000원 (2개월 무료)</div><ul><li><b>플러스 기능 전부</b></li><li>키워드 검색 하루 30회</li><li>채널 분석 하루 50회</li><li><b>매일 아침 내 분야 떡상 메일</b></li><li><b>경쟁 채널 등록</b> 후 새 떡상 영상 알림</li></ul><span class="pbtn" aria-disabled="true">출시 준비 중</span></div>
 </div>
+<p class="soon">결제 기능 준비 중입니다. 출시되면 7일 무료 체험으로 시작할 수 있습니다.</p>
 <div class="doc"><h2>자주 묻는 질문</h2>
+<details><summary>플러스와 프로는 뭐가 다른가요?</summary><p>플러스는 매일 올라오는 15개 분야 떡상 영상을 전부 보고 직접 검색하는 요금제입니다. 프로는 여기에 검색·채널 분석 횟수를 늘리고, 매일 아침 내 분야 떡상 영상을 메일로 받고, 경쟁 채널을 등록해 새로 터진 영상을 알림으로 받는 요금제입니다. 매일 영상을 올리거나 여러 채널을 운영하는 분께 맞습니다.</p></details>
 <details><summary>언제든 해지할 수 있나요?</summary><p>네. 결제 기능이 열리면 마이페이지에서 클릭 한 번으로 해지할 수 있고, 남은 기간까지는 계속 이용할 수 있습니다.</p></details>
 <details><summary>데이터는 어디서 오나요?</summary><p>YouTube Data API로 공개된 조회수·구독자 수를 매일 새로 불러옵니다. 배수(구독자 대비, 채널 대비)는 떡상 레이더가 계산한 값이며 YouTube가 제공하는 수치가 아닙니다.</p></details>
-<details><summary>무료로도 충분하지 않나요?</summary><p>무료로도 분야별 상위 영상과 검색·채널 분석을 쓸 수 있습니다. 매일 주제를 찾아야 하는 분, 작은 채널이 터뜨린 주제를 따라가고 싶은 분께 Pro가 맞습니다.</p></details>
-<details><summary>출시 알림은 어떻게 받나요?</summary><p>[출시 알림 받기]를 누르면 운영사 AI만렙의 뉴스레터 구독 페이지로 이동합니다. Pro가 열리면 뉴스레터로 가장 먼저 알려 드립니다.</p></details>
+<details><summary>베이직(무료)으로도 충분하지 않나요?</summary><p>베이직으로도 그날 가장 크게 터진 영상 1개와 하루 1번의 검색·채널 분석을 쓸 수 있습니다. 매일 주제를 찾아야 하는 분, 작은 채널이 터뜨린 주제를 따라가고 싶은 분께 플러스가 맞습니다.</p></details>
 </div></div>""", '', 'pro', css)
+
 
 # ---- 소개
 page('about/', '서비스 소개 | 떡상 레이더', '떡상 레이더는 유튜브 크리에이터를 위한 무료 영상 성과 분석 도구입니다.', """<div class="doc"><h1>서비스 소개</h1>
