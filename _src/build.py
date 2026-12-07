@@ -1,0 +1,119 @@
+# 떡상 레이더 사이트 생성기 (유튜브 스타일): python3 build.py [API키] [도메인]
+import sys, os, json
+K = sys.argv[1] if len(sys.argv) > 1 else '__YT_API_KEY__'
+DOM = sys.argv[2] if len(sys.argv) > 2 else 'tteoksang.com'
+PFX = sys.argv[3] if len(sys.argv) > 3 else ''  # 임시 github.io 하위 경로 예: /tteoksang
+U = 'https://' + DOM + '/'
+H = os.path.dirname(os.path.abspath(__file__))
+OUT = H + '/build'
+BASE = r"""
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#0f0f0f,#f1f1f1);--sub:light-dark(#606060,#aaa);--mut:light-dark(#909090,#717171);--line:light-dark(#e5e5e5,#3f3f3f);--chip:light-dark(#f2f2f2,#272727);--chiph:light-dark(#e5e5e5,#3f3f3f);--hov:light-dark(#f9f9f9,#1a1a1a);--self:light-dark(#eef3fd,#1c2433);--link:light-dark(#065fd4,#3ea6ff);--red:light-dark(#cc0000,#ff4e45)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Roboto,"Noto Sans KR",Pretendard,-apple-system,"Malgun Gothic",sans-serif;overflow-x:clip}
+a{color:inherit;text-decoration:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.mh{position:fixed;top:0;left:0;right:0;height:56px;z-index:40;background:var(--bg);display:flex;align-items:center;gap:16px;padding:0 16px}
+.hb{width:40px;height:40px;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center;flex:none}.hb:hover{background:var(--chip)}.hb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8}
+.logo{display:flex;align-items:center;gap:6px;font-weight:700;font-size:19px;letter-spacing:-.6px;flex:none}.logo svg{width:30px;height:30px}.logo sup{font-size:10px;color:var(--sub);font-weight:400;margin-left:2px;letter-spacing:0}
+.sf{flex:1;display:flex;justify-content:center;max-width:732px;margin:0 auto}.sf form{display:flex;width:100%;height:40px}
+.sf input{flex:1;border:1px solid var(--line);border-right:0;border-radius:40px 0 0 40px;padding:0 4px 0 16px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);outline:0}.sf input:focus{border-color:var(--link);box-shadow:inset 0 1px 2px rgba(0,0,0,.1)}
+.sf button{width:64px;border:1px solid var(--line);background:var(--chip);border-radius:0 40px 40px 0;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center}.sf button:hover{background:var(--chiph)}.sf svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+.beta{flex:none;font-size:13px;font-weight:500;color:var(--link);border:1px solid var(--line);border-radius:18px;padding:7px 14px}
+.side{position:fixed;top:56px;left:0;bottom:0;width:240px;padding:12px;overflow-y:auto;background:var(--bg);z-index:30}
+.side a{display:flex;align-items:center;gap:24px;height:40px;padding:0 12px;border-radius:10px;font-size:14px;color:var(--ink)}.side a:hover{background:var(--chip)}.side a.on{background:var(--chip);font-weight:600}
+.side svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}.side a.on svg{fill:currentColor}.side hr{border:0;border-top:1px solid var(--line);margin:12px 0}.side .sh{font-size:16px;font-weight:600;padding:6px 12px}
+.side .fine{font-size:12px;color:var(--mut);padding:8px 12px;line-height:1.7}.side .fine a{display:inline;height:auto;padding:0;margin-right:8px;font-size:12px;color:var(--sub)}.side .fine a:hover{background:none;color:var(--ink)}
+.main{margin-left:240px;padding:56px 24px 40px}
+body.mini .side{width:72px;padding:4px}body.mini .side a{flex-direction:column;gap:6px;height:74px;justify-content:center;padding:0;font-size:10px}body.mini .side hr,body.mini .side .fine,body.mini .side .sh,body.mini .side .x2{display:none}body.mini .main{margin-left:72px}
+.doc{max-width:860px;padding:24px 0;font-size:15px;line-height:1.75}.doc h1{font-size:28px;margin:8px 0 10px}.doc h2{font-size:19px;margin:28px 0 8px}
+.doc table{width:100%;border-collapse:collapse;margin:8px 0}.doc td,.doc th{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}.doc th{color:var(--sub);font-weight:500}.doc a{color:var(--link)}.doc .mut{color:var(--mut)}
+@media(max-width:1312px){body:not(.full) .side{width:72px;padding:4px}body:not(.full) .side a{flex-direction:column;gap:6px;height:74px;justify-content:center;padding:0;font-size:10px}body:not(.full) .side hr,body:not(.full) .side .fine,body:not(.full) .side .sh,body:not(.full) .side .x2{display:none}body:not(.full) .main{margin-left:72px}}
+@media(max-width:800px){.side{display:none}body.open .side{display:block;width:240px!important;padding:12px!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}body.open .side a{flex-direction:row!important;height:40px!important;font-size:14px!important;justify-content:flex-start!important;padding:0 12px!important}.main,body .main{margin-left:0!important;padding:56px 12px 40px}.beta,.logo sup{display:none}.mh{gap:8px;padding:0 8px}.logo span{display:none}.sf button{width:48px}}
+"""
+LOGO = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#0f0f0f"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M16 16 24.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="11" r="2.4" fill="#ff3d3d"/></svg>'
+NAV = """<a href="/" data-nav="find"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg><span>동영상 찾기</span></a><a href="/channels/" data-nav="channels"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>채널 찾기</span></a><a href="/channel/" data-nav="channel"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>채널 분석</span></a><a href="/trending/" data-nav="trending"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg><span>인기 동영상</span></a><a href="/library/" data-nav="library"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>보관함</span></a>"""
+NAV2 = """<a href="/guide/" data-nav="guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-5M12 7.5h.01"/></svg><span>가이드</span></a><a href="/about/" data-nav="about"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>서비스 소개</span></a>"""
+FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap">'
+
+def page(path, title, desc, body, extra_head='', view='', css=''):
+    canon = U + path
+    h = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
+<meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="떡상 레이더">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">{FONTS}
+<style>{BASE}{css}</style>{extra_head}</head><body data-view="{view}">
+<header class="mh"><button class="hb" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="logo" href="/">{LOGO}<span>떡상레이더</span><sup>KR</sup></a>
+<div class="sf"><form id="f-q" action="/" role="search"><input id="q" name="q" type="search" placeholder="검색" autocomplete="off"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button></form></div><span class="beta">무료 베타</span></header>
+<nav class="side">{NAV}<hr><div class="sh x2">도움말</div>{NAV2}<hr><div class="fine"><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="https://aimanleb.com/" target="_blank" rel="noopener">AI만렙</a><br>YouTube API 서비스를 사용하며 YouTube·Google과 제휴하지 않은 독립 서비스입니다. <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 약관</a><br>© 2026 떡상 레이더<br>문의 rnrwndgur124@naver.com</div></nav>
+<main class="main">{body}</main>
+<script>{{const v=document.body.dataset.view;document.querySelectorAll('[data-nav]').forEach(a=>{{if(a.dataset.nav===v)a.classList.add('on')}});
+const f=document.getElementById('f-q');if(!['find','channels','channel'].includes(v))f.onsubmit=e=>{{e.preventDefault();location.href='/?q='+encodeURIComponent(document.getElementById('q').value)}};
+document.getElementById('menu').onclick=()=>{{const b=document.body;if(innerWidth<=800)b.classList.toggle('open');else if(innerWidth<=1312)b.classList.toggle('full');else b.classList.toggle('mini')}};
+document.addEventListener('click',e=>{{if(document.body.classList.contains('open')&&!e.target.closest('.side,#menu'))document.body.classList.remove('open')}})}}</script></body></html>"""
+    d = OUT + '/' + path
+    os.makedirs(d, exist_ok=True)
+    open(d + 'index.html', 'w').write(h)
+
+css = open(H + '/app.css').read()
+app = open(H + '/app.html').read().replace('__YT_API_KEY__', K)
+T = '떡상 레이더 - 유튜브 동영상 성과 분석·채널 분석 무료 도구'
+D = '채널 평균과 구독자 수 대비 성과가 높은 유튜브 동영상을 찾고, 채널의 평소 조회수·업로드 주기·최근 추세를 분석하는 무료 도구. 로그인 없이 사용.'
+ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "떡상 레이더", "url": U, "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": D}
+page('', T, D, app, '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', 'find', css)
+page('channels/', '채널 찾기 | 떡상 레이더', '키워드로 유튜브 채널을 찾아 구독자, 동영상 수, 동영상당 평균 조회수를 비교합니다.', app, '', 'channels', css)
+page('channel/', '채널 분석 | 떡상 레이더', '유튜브 채널의 최근 동영상 200개를 평소 조회수와 비교해 채널 대비 성과, 업로드 주기, 최근 추세를 분석합니다.', app, '', 'channel', css)
+page('trending/', '인기 동영상 | 떡상 레이더', '한국·미국·일본 유튜브 인기 동영상을 채널 대비·구독자 대비 성과와 함께 봅니다.', app, '', 'trending', css)
+page('library/', '보관함 | 떡상 레이더', '떡상 레이더 보관함', app, '<meta name="robots" content="noindex">', 'library', css)
+
+page('guide/', '가이드 - 채널 대비·구독자 대비 계산 기준 | 떡상 레이더', '떡상 레이더의 채널 대비, 구독자 대비, 등급, 일평균, 급상승 표시가 어떻게 계산되는지 설명합니다.', """<div class="doc"><h1>가이드</h1><p>떡상 레이더의 지표가 무엇을 뜻하는지, 어떻게 계산하는지 설명합니다.</p>
+<h2>채널 대비와 구독자 대비</h2><table><tr><th>지표</th><th>계산</th><th>읽는 법</th></tr>
+<tr><td>채널 대비</td><td>영상 조회수 ÷ 채널 평균 조회수. 동영상 찾기에서는 채널 전체 조회수 ÷ 영상 수, 채널 분석에서는 최근 영상 조회수의 중앙값(4분 이상·미만 따로)을 평균으로 씁니다.</td><td>그 채널 안에서 이 영상이 얼마나 잘 됐는지</td></tr>
+<tr><td>구독자 대비</td><td>영상 조회수 ÷ 구독자 수(100명 미만은 100명)</td><td>채널 규모에 비해 얼마나 멀리 퍼졌는지</td></tr></table>
+<h2>배수 표시</h2><table><tr><th>표시</th><th>배수</th></tr><tr><td>빨간색</td><td>5배 이상</td></tr><tr><td>진한 글씨 + 파란 막대</td><td>1.5배 이상</td></tr><tr><td>보통 글씨</td><td>0.5배 이상</td></tr><tr><td>흐린 글씨</td><td>0.5배 미만</td></tr></table><p>배수 아래 막대는 로그 눈금이라 10배와 100배를 한 화면에서 비교할 수 있습니다.</p>
+<h2>기타 지표</h2><table><tr><td>일평균</td><td>조회수 ÷ 게시 후 지난 날 수</td></tr><tr><td>급상승</td><td>게시 7일 이내이면서 일평균 조회수가 채널 평균 조회수의 1/5 이상(최소 1,000회)</td></tr><tr><td>업로드 주기</td><td>최근 영상 30개 사이 간격의 중앙값</td></tr><tr><td>최근 10개 추세</td><td>최근 10개 영상 채널 대비 중앙값 ÷ 그 이전 20개 채널 대비 중앙값 − 1</td></tr><tr><td>인기 동영상</td><td>YouTube가 국가별로 제공하는 인기 동영상 차트 50개</td></tr></table>
+<h2>사용법</h2><ol><li>동영상 찾기에서 키워드를 검색하고, 위쪽 칩에서 기간·구독자 규모·길이·지역을 고릅니다.</li><li>열 제목을 눌러 채널 대비나 구독자 대비 순으로 정렬합니다.</li><li>참고할 영상을 선택하고 [보관함에 추가]을 누르면 보관함에 모입니다. 관련 없는 영상·채널은 [숨기기]·[채널 숨기기]로 결과에서 뺍니다.</li><li>[CSV 내보내기]로 결과를 엑셀에서 열 수 있는 파일로 내려받습니다.</li></ol>
+<h2>데이터와 한계</h2><p>모든 숫자는 YouTube Data API가 공개하는 값입니다. 구독자 수는 YouTube가 반올림해 공개하고, 조회수는 몇 시간 늦게 반영될 수 있습니다. 노출 클릭률·시청 시간처럼 채널 주인만 볼 수 있는 값은 제공하지 않습니다.</p>
+<h2>이용 한도</h2><p>YouTube API 사용량 때문에 키워드 검색(동영상·채널)은 하루 8회, 채널 분석은 하루 30회까지 이용할 수 있습니다. 인기 동영상은 한도 없이 볼 수 있습니다.</p></div>""")
+
+# ---- 소개
+page('about/', '서비스 소개 | 떡상 레이더', '떡상 레이더는 유튜브 크리에이터를 위한 무료 영상 성과 분석 도구입니다.', """<div class="doc"><h1>서비스 소개</h1>
+<p>떡상 레이더는 유튜브 크리에이터와 마케터를 위한 영상 성과 분석 도구입니다. 조회수의 절대 크기가 아니라 <b>채널 규모와 평소 실적 대비 얼마나 성과를 냈는지</b>를 기준으로 영상을 찾고 비교합니다.</p>
+<h2>주요 기능</h2><table><tr><td>동영상 찾기</td><td>키워드·기간·구독자 규모·길이·지역으로 동영상을 모아 채널 대비·구독자 대비 성과로 정렬</td></tr><tr><td>채널 분석</td><td>최근 영상 최대 200개의 평소 조회수, 성과 분포, 업로드 주기, 길이·요일별 성과, 최근 추세</td></tr><tr><td>보관함</td><td>참고 동영상을 모아 CSV로 내보내기</td></tr><tr><td>인기 동영상</td><td>국가별 YouTube 인기 동영상 차트를 성과 지표와 함께 보기</td></tr><tr><td>제목 분석 프롬프트</td><td>성과 상위 영상 제목을 넣은 AI 분석용 질문 생성</td></tr></table>
+<h2>데이터 처리</h2><p>모든 정보는 YouTube Data API로 불러온 공개 데이터이며, 계산은 이용자 브라우저 안에서 이루어집니다. 분석한 채널과 검색어는 서버에 저장하지 않습니다.</p>
+<h2>운영</h2><p>한국 AI 도구 디렉토리 <a href="https://aimanleb.com/" target="_blank" rel="noopener">AI만렙</a>이 운영합니다. 문의: rnrwndgur124@naver.com</p></div>""")
+
+# ---- 개인정보처리방침 (YouTube API 정책 필수 항목 포함)
+page('privacy/', '개인정보처리방침 | 떡상 레이더', '떡상 레이더 개인정보처리방침', """<div class="doc"><h1>개인정보처리방침</h1><p class="mut">시행일 2026년 12월 7일</p>
+<h2>1. 수집하는 개인정보</h2><p>떡상 레이더는 회원가입 기능이 없으며 이름, 이메일, 전화번호 등 개인정보를 수집하지 않습니다.</p>
+<h2>2. YouTube API 서비스 이용</h2><p>본 서비스는 YouTube API 서비스를 사용합니다. 이용자가 입력한 채널 주소와 검색어는 공개 영상·채널 정보를 조회하기 위해 YouTube(Google)에 전송됩니다. 서비스를 이용함으로써 이용자는 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 서비스 약관</a>에 동의하게 되며, Google의 정보 처리는 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google 개인정보처리방침</a>을 따릅니다. 본 서비스는 이용자의 YouTube 계정에 접근하지 않습니다.</p>
+<h2>3. 브라우저 저장소</h2><p>일일 이용 횟수와 저장한 영상 목록을 이용자 브라우저의 로컬 저장소에만 보관합니다. 이 정보는 서버로 전송되지 않으며 브라우저 설정에서 언제든 삭제할 수 있습니다. YouTube에서 불러온 데이터는 서버에 저장하지 않습니다.</p>
+<h2>4. 통계 및 광고</h2><p>서비스 개선을 위한 방문 통계 도구나 광고(Google 애드센스 등)를 도입할 경우 쿠키가 사용될 수 있으며, 도입 시 본 방침을 개정해 고지합니다.</p>
+<h2>5. 문의</h2><p>rnrwndgur124@naver.com</p></div>""")
+
+# ---- 이용약관
+page('terms/', '이용약관 | 떡상 레이더', '떡상 레이더 이용약관', """<div class="doc"><h1>이용약관</h1><p class="mut">시행일 2026년 12월 7일</p>
+<ol><li>떡상 레이더는 YouTube 공개 데이터를 바탕으로 한 참고용 분석 정보를 무료로 제공합니다. 데이터의 정확성이나 특정 성과를 보장하지 않습니다.</li>
+<li>이용자는 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 서비스 약관</a>을 준수해야 합니다.</li>
+<li>자동화 도구를 이용한 대량 요청 등 서비스 운영을 방해하는 이용은 제한될 수 있습니다.</li>
+<li>분석 결과에 나온 타인의 제목·썸네일·영상을 무단으로 복제해 발생하는 문제의 책임은 이용자에게 있습니다.</li>
+<li>서비스 내용은 사전 고지 후 변경되거나 중단될 수 있습니다.</li></ol></div>""")
+
+
+open(OUT + '/favicon.svg', 'w').write(LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))
+open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\nSitemap: ' + U + 'sitemap.xml\n')
+open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{U}{p}</loc><lastmod>2026-12-07</lastmod></url>' for p in ['', 'channels/', 'channel/', 'trending/', 'guide/', 'about/', 'privacy/', 'terms/']) + '</urlset>')
+if not PFX: open(OUT + '/CNAME', 'w').write(DOM + '\n')
+elif os.path.exists(OUT + '/CNAME'): os.remove(OUT + '/CNAME')
+if PFX:
+    import re as _re
+    for d, _, fs in os.walk(OUT):
+        for f in fs:
+            if not f.endswith('.html'): continue
+            p = os.path.join(d, f); t = open(p).read()
+            t = _re.sub(r'(href|action|src)="/(?!/)', lambda m: m.group(1) + '="' + PFX + '/', t)
+            t = t.replace("'/channel/?ch='", "'" + PFX + "/channel/?ch='").replace("location.href='/?q='", "location.href='" + PFX + "/?q='")
+            t = t.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta name="robots" content="noindex">', 1)
+            open(p, 'w').write(t)
+open(OUT + '/404.html', 'w').write('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><a href="/">떡상 레이더로</a>')
+print('built', DOM, 'key' if not K.startswith('__') else 'nokey')
