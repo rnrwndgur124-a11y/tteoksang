@@ -51,7 +51,7 @@ def page(path, title, desc, body, extra_head='', view='', css=''):
     h = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="떡상 레이더">
-<meta name="naver-site-verification" content="434cbbf3b2f42a342dcf0327e07fa67908d1ddbf"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f0f0f"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="떡상레이더"><meta name="apple-mobile-web-app-status-bar-style" content="black">{FONTS}
+<meta name="naver-site-verification" content="434cbbf3b2f42a342dcf0327e07fa67908d1ddbf"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f0f0f"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="떡상알림기"><meta name="apple-mobile-web-app-status-bar-style" content="black">{FONTS}
 <style>{BASE}{css}</style>{extra_head}</head><body data-view="{view}">
 <header class="mh"><button class="hb" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="logo" href="/">{LOGO}<span>떡상레이더</span><sup>KR</sup></a>
 <div class="sf"><form id="f-q" action="/search/" role="search"><input id="q" name="q" type="search" placeholder="검색" autocomplete="off"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button></form></div><span class="beta">무료 베타</span></header>
@@ -90,7 +90,7 @@ page('guide/', '가이드 - 채널 대비·구독자 대비 계산 기준 | 떡�
 <h2>관심 채널</h2><p>채널 분석이나 채널 찾기에서 [☆ 관심 채널 등록]을 누르면, 채널 분석 첫 화면에 등록한 채널의 최근 영상 5개와 구독자·영상 수 변화가 모입니다. 변화는 이 브라우저에서 처음 본 날(최대 30일 전)과 비교하며, 기록은 30일이 지나면 자동으로 지워집니다. 무료로 3개까지 등록할 수 있습니다.</p>
 <h2>조회수 변화 기록</h2><p>보관함에 담은 영상은 보관함을 열 때마다(3시간 간격) 조회수를 이 브라우저에 기록합니다. 영상 상세 창에서 담은 뒤의 실제 조회수 변화 그래프와 시간당 증가량을 볼 수 있습니다. 기록은 30일이 지나면 자동으로 지워집니다.</p>
 <h2>이 채널에서 통하는 것</h2><p>채널 분석 화면에서 올린 지 3일이 지난 영상들을 요일·시간대(한국 시간)·영상 길이·제목에 나온 말로 나누고, 각 묶음이 같은 길이 영상의 평소 조회수보다 몇 배 잘 됐는지(중앙값)를 보여 줍니다. 영상이 2개 미만인 묶음은 값을 표시하지 않습니다. 떡상 레이더가 계산한 참고 값이며, 영상 수가 적으면 우연의 영향이 큽니다.</p>
-<h2>휴대폰 앱으로 설치하기</h2><p>떡상 레이더는 휴대폰 홈 화면에 앱처럼 설치할 수 있습니다. 안드로이드(크롬)는 화면 아래 [설치] 버튼이나 메뉴의 '홈 화면에 추가'를, 아이폰(사파리)은 공유 버튼을 누른 뒤 '홈 화면에 추가'를 고르세요. 설치한 아이콘을 누르면 「지금 뜨는 영상」이 바로 열립니다.</p>
+<h2>휴대폰 앱 「떡상 알림기」로 설치하기</h2><p>떡상 레이더는 휴대폰 홈 화면에 앱 「떡상 알림기」로 설치할 수 있습니다. 안드로이드(크롬)는 화면 아래 [설치] 버튼이나 메뉴의 '홈 화면에 추가'를, 아이폰(사파리)은 공유 버튼을 누른 뒤 '홈 화면에 추가'를 고르세요. 설치한 아이콘을 누르면 「지금 뜨는 영상」이 바로 열립니다.</p>
 <h2>지금 뜨는 영상</h2><p>한국·미국·일본 탭으로 나라별로 볼 수 있습니다. 떡상 레이더가 매시간 나라별 유튜브 인기 차트(전체·분야별)와 최근 6시간 안에 올라온 조회수 높은 영상을 모아, 지난번에 받은 조회수와 비교합니다. 늘어난 조회수를 걸린 시간으로 나눈 값(지난 1시간 조회수)이 큰 순서로 줄을 세웁니다. 이번에 처음 잡힌 영상은 게시 후 평균 속도로 표시하고, 순위 옆 ▲▼는 지난번 순위와의 차이, NEW는 새로 들어온 영상입니다. 게시 3일 이내 한국어 영상만, 한 채널당 2개까지 보여 줍니다. 불꽃 3개는 시간당 10만 회 이상, 2개는 1만 회 이상입니다.</p>
 <h2>예상 수익</h2><p>YouTube는 채널·영상의 실제 수익을 공개하지 않습니다. 떡상 레이더는 조회수에 한국 평균 1,000회당 수익(RPM)을 곱해 범위로 추정합니다. 롱폼은 1,000회당 약 700~4,000원, 쇼츠(3분 이하)는 약 50~200원을 씁니다. 채널 분석에서는 최근 30일에 올린 영상의 예상 수익, 개설 후 월평균, 전체 조회수 기준 누적 예상 수익을 보여 줍니다. 수익 창출(파트너 프로그램) 여부, 분야, 시청자 나라, 광고가 붙은 비율에 따라 실제 수익은 몇 배씩 다를 수 있으니 참고용으로만 보세요.</p>
 <h2>시청자 반응(댓글)</h2><p>영상 상세 창에서 [댓글 반응 보기]를 누르면 관련성 높은 공개 댓글 20개를 YouTube에서 불러와, 댓글에 자주 나온 말·질문 댓글 수·좋아요 많은 댓글 5개를 보여 줍니다. 시청자가 궁금해하는 것을 다음 영상 주제로 삼을 때 참고하세요. 댓글은 저장하지 않습니다.</p>
@@ -148,7 +148,7 @@ page('terms/', '이용약관 | 떡상 레이더', '떡상 레이더 이용약관
 import shutil
 shutil.copytree(H + '/icons', OUT + '/icons', dirs_exist_ok=True)
 shutil.copy(H + '/sw.js', OUT + '/sw.js')
-json.dump({"name": "떡상 레이더 - 지금 뜨는 유튜브 영상", "short_name": "떡상레이더", "description": "지금 뜨는 유튜브 영상과 떡상 영상을 폰에서 바로 확인하는 무료 분석 도구", "lang": "ko",
+json.dump({"name": "떡상 알림기 - 실시간 떡상 영상 알림", "short_name": "떡상알림기", "description": "유튜브 크리에이터를 위한 실시간 떡상 영상 알림. 지금 뜨는 영상과 떡상 영상을 폰에서 바로 확인합니다. (떡상 레이더 제공)", "lang": "ko",
            "start_url": "/hot/?utm_source=pwa", "scope": "/", "display": "standalone", "background_color": "#0f0f0f", "theme_color": "#0f0f0f",
            "icons": [{"src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
                      {"src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}],
