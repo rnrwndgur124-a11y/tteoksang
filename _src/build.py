@@ -7,8 +7,7 @@ U = 'https://' + DOM + '/'
 H = os.path.dirname(os.path.abspath(__file__))
 OUT = H + '/build'
 BASE = r"""
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0f0f);--ink:light-dark(#0f0f0f,#f1f1f1);--sub:light-dark(#606060,#aaa);--mut:light-dark(#909090,#717171);--line:light-dark(#e5e5e5,#3f3f3f);--chip:light-dark(#f2f2f2,#272727);--chiph:light-dark(#e5e5e5,#3f3f3f);--hov:light-dark(#f9f9f9,#1a1a1a);--self:light-dark(#eef3fd,#1c2433);--link:light-dark(#065fd4,#3ea6ff);--red:light-dark(#cc0000,#ff4e45)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0f0f0f;--ink:#f1f1f1;--sub:#aaaaaa;--mut:#717171;--line:#303030;--chip:#272727;--chiph:#3f3f3f;--hov:#1a1a1a;--self:#2a1215;--link:#ff4e45;--red:#ff0033;--pri:#ff0033;--prih:#d9002b}
 [hidden]{display:none!important}*{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Roboto,"Noto Sans KR",Pretendard,-apple-system,"Malgun Gothic",sans-serif;overflow-x:clip}
 a{color:inherit;text-decoration:none}
@@ -19,9 +18,9 @@ a{color:inherit;text-decoration:none}
 .sf{flex:1;display:flex;justify-content:center;max-width:732px;margin:0 auto}.sf form{display:flex;width:100%;height:40px}
 .sf input{flex:1;border:1px solid var(--line);border-right:0;border-radius:40px 0 0 40px;padding:0 4px 0 16px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);outline:0}.sf input:focus{border-color:var(--link);box-shadow:inset 0 1px 2px rgba(0,0,0,.1)}
 .sf button{width:64px;border:1px solid var(--line);background:var(--chip);border-radius:0 40px 40px 0;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center}.sf button:hover{background:var(--chiph)}.sf svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
-.beta{flex:none;font-size:13px;font-weight:500;color:var(--link);border:1px solid var(--line);border-radius:18px;padding:7px 14px}
+.beta{flex:none;font-size:13px;font-weight:600;color:#fff;background:var(--pri);border:1px solid var(--pri);border-radius:18px;padding:7px 14px}
 .side{position:fixed;top:56px;left:0;bottom:0;width:240px;padding:12px;overflow-y:auto;background:var(--bg);z-index:30}
-.side a{display:flex;align-items:center;gap:24px;height:40px;padding:0 12px;border-radius:10px;font-size:14px;color:var(--ink)}.side a:hover{background:var(--chip)}.side a.on{background:var(--chip);font-weight:600}
+.side a{display:flex;align-items:center;gap:24px;height:40px;padding:0 12px;border-radius:10px;font-size:14px;color:var(--ink)}.side a:hover{background:var(--chip)}.side a.on{background:var(--chip);font-weight:600}.side a.on svg{color:var(--pri)}
 .side svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}.side a.on svg{fill:currentColor}.side hr{border:0;border-top:1px solid var(--line);margin:12px 0}.side .sh{font-size:16px;font-weight:600;padding:6px 12px}
 .side .fine{font-size:12px;color:var(--mut);padding:8px 12px;line-height:1.7}.side .fine a{display:inline;height:auto;padding:0;margin-right:8px;font-size:12px;color:var(--sub)}.side .fine a:hover{background:none;color:var(--ink)}
 .main{margin-left:240px;padding:56px 24px 40px}
@@ -31,7 +30,7 @@ body.mini .side{width:72px;padding:4px}body.mini .side a{flex-direction:column;g
 @media(max-width:1312px){body:not(.full) .side{width:72px;padding:4px}body:not(.full) .side a{flex-direction:column;gap:6px;height:74px;justify-content:center;padding:0;font-size:10px}body:not(.full) .side hr,body:not(.full) .side .fine,body:not(.full) .side .sh,body:not(.full) .side .x2{display:none}body:not(.full) .main{margin-left:72px}}
 @media(max-width:800px){.side{display:none}body.open .side{display:block;width:240px!important;padding:12px!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}body.open .side a{flex-direction:row!important;height:40px!important;font-size:14px!important;justify-content:flex-start!important;padding:0 12px!important}.main,body .main{margin-left:0!important;padding:56px 12px 40px}.beta,.logo sup{display:none}.mh{gap:8px;padding:0 8px}.logo span{display:none}.sf button{width:48px}}
 """
-LOGO = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#0f0f0f"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M16 16 24.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="11" r="2.4" fill="#ff3d3d"/></svg>'
+LOGO = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ff0033"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M16 16 24.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="11" r="2.4" fill="#ffd400"/></svg>'
 NAV = """<a href="/" data-nav="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>오늘의 떡상</span></a><a href="/search/" data-nav="find"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg><span>동영상 찾기</span></a><a href="/channels/" data-nav="channels"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>채널 찾기</span></a><a href="/channel/" data-nav="channel"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>채널 분석</span></a><a href="/trending/" data-nav="trending"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg><span>인기 동영상</span></a><a href="/library/" data-nav="library"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>보관함</span></a>"""
 NAV2 = """<a href="/guide/" data-nav="guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-5M12 7.5h.01"/></svg><span>가이드</span></a><a href="/about/" data-nav="about"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>서비스 소개</span></a>"""
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap">'
@@ -80,7 +79,7 @@ page('guide/', '가이드 - 채널 대비·구독자 대비 계산 기준 | 떡�
 
 # ---- Pro 요금
 page('pro/', 'Pro 요금 | 떡상 레이더', '떡상 레이더 Pro: 15개 분야 떡상 영상 전체, 작은 채널 필터, 매일 아침 알림, 검색 무제한. 월 9,900원.', """<div class="pro">
-<div class="phero"><h1>다음 영상 주제,<br>감 말고 데이터로 고르세요</h1><p>매일 아침 한국 유튜브에서 구독자보다 훨씬 많이 터진 영상을 분야별로 모아 드립니다.</p></div>
+<div class="phero"><h1>다음 영상 주제,<br><em>감 말고 데이터로</em> 고르세요</h1><p>매일 아침 한국 유튜브에서 구독자보다 훨씬 많이 터진 영상을 분야별로 모아 드립니다.</p></div>
 <div class="plans">
 <div class="plan"><h2>무료</h2><div class="price">0원</div><ul><li>분야별 떡상 영상 상위 3개</li><li>키워드 검색 하루 8회</li><li>채널 분석 하루 30회</li><li>인기 동영상 차트</li><li>보관함·CSV 내보내기</li></ul><a class="pbtn" href="/">무료로 쓰기</a></div>
 <div class="plan hot"><span class="rec">추천</span><h2>Pro</h2><div class="price">9,900원<small> / 월</small></div><div class="yr">1년 결제 99,000원 (2개월 무료)</div><ul><li><b>15개 분야 떡상 영상 전체</b> (분야당 최대 30개, 매일 갱신)</li><li><b>구독자 1만 이하 작은 채널만</b> 골라 보기</li><li><b>매일 아침 내 분야 알림</b></li><li>키워드 검색 무제한</li><li>경쟁 채널 등록 후 새 떡상 영상 알림</li><li>AI 제목 분석 질문 무제한</li></ul><a class="pbtn dark" href="https://maily.so/aimanleb" target="_blank" rel="noopener">출시 알림 받기</a><p class="soon">결제 기능 준비 중입니다. 출시되면 7일 무료 체험으로 시작할 수 있습니다.</p></div>
