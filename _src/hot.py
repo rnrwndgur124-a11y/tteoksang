@@ -12,8 +12,9 @@ CATS = {'1': '영화·애니', '2': '자동차', '10': '음악', '15': '동물',
         '22': '인물·블로그', '23': '코미디', '24': '엔터테인먼트', '25': '뉴스·정치', '26': '노하우·스타일',
         '27': '교육', '28': '과학기술'}
 JA = re.compile('[぀-ヿ一-鿿]')
-# 지역, 검색 언어, 제목 글자 조건, 검색 주기(시간)
-REGIONS = [('KR', 'ko', HANGUL, 3), ('US', 'en', None, 6), ('JP', 'ja', JA, 6)]
+# 지역, 검색 언어, 제목 글자 조건, 검색 주기(시간), 분야별 차트도 볼지 (하루 한도 1만 단위 안에서 아껴 쓰기)
+REGIONS = [('KR', 'ko', HANGUL, 3, True), ('US', 'en', None, 12, False), ('JP', 'ja', JA, 12, False)]
+NO_CHART = {'19', '27'}  # 한국에서 분야별 차트가 없는 분야
 MAX_TRACK, MAX_AGE_H, MAX_OUT = 400, 72, 120
 
 
@@ -33,7 +34,7 @@ def chart(rc, cat=None):
     return ids
 
 
-def region(rc, lang, rx, every, now, prev_r, snap):
+def region(rc, lang, rx, every, bycat, now, prev_r, snap):
     ts = now.timestamp()
     prank = {x['id']: i + 1 for i, x in enumerate(prev_r.get('items', []))}
     pool, src = [], {}
@@ -43,7 +44,8 @@ def region(rc, lang, rx, every, now, prev_r, snap):
             if i not in src: pool.append(i); src[i] = s
     try: add(chart(rc), 'chart')
     except Exception as e: print('ERR chart', rc, e)
-    for c in CATS:
+    for c in (CATS if bycat else []):
+        if c in NO_CHART: continue
         try: add(chart(rc, c), 'chart')
         except Exception as e: print('skip cat', rc, c, str(e)[:40])
     if now.hour % every == 0 or not snap:
@@ -125,9 +127,9 @@ def main():
         psnap = {'KR': psnap}
     pregs = prev.get('regions') or ({'KR': {'items': prev.get('items', [])}} if prev.get('items') else {})
     regs, snaps = {}, {}
-    for rc, lang, rx, every in REGIONS:
+    for rc, lang, rx, every, bycat in REGIONS:
         try:
-            regs[rc], snaps[rc] = region(rc, lang, rx, every, now, pregs.get(rc, {}), psnap.get(rc, {}))
+            regs[rc], snaps[rc] = region(rc, lang, rx, every, bycat, now, pregs.get(rc, {}), psnap.get(rc, {}))
         except Exception as e:
             print('ERR region', rc, e)
             if rc in pregs: regs[rc], snaps[rc] = pregs[rc], psnap.get(rc, {})
