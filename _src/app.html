@@ -107,7 +107,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
 
 /* 추천 키워드: 결과 영상 제목·태그에서 자주 나온 말 (떡상 레이더 분석) */
-const STOP=new Set('영상 진짜 이렇게 하는 하기 그리고 너무 정말 오늘 이번 우리 내가 제가 그냥 모든 가장 바로 지금 하나 무조건 결국 대한 위한 이거 그거 있는 없는 같은 다른 이제 했다 합니다 해서 하면 shorts short 쇼츠 youtube 유튜브 the and for with you ep vlog 브이로그 feat ft'.split(' '));
+const STOP=new Set('영상 진짜 이렇게 하는 하기 그리고 너무 정말 오늘 이번 우리 내가 제가 그냥 모든 가장 바로 지금 하나 무조건 결국 대한 위한 이거 그거 있는 없는 같은 다른 이제 했다 합니다 해서 하면 shorts short 쇼츠 youtube 유튜브 그래서 계속 많음 많이 근데 진심 이런 저런 그런 이건 저는 나도 그럼 the and for with you ep vlog 브이로그 feat ft'.split(' '));
 function kwSuggest(vs,q){const qt=new Set(q.toLowerCase().split(/\s+/)),cnt=new Map();
  vs.forEach(v=>{const w=1+Math.min(3,(v.score||0)/35),seen=new Set();
   (v.title+' '+(v.tags||[]).join(' ')).toLowerCase().replace(/[^0-9a-z가-힣\s]/g,' ').split(/\s+/).forEach(t=>{if(t.length>=3)t=t.replace(/(으로|에서|에게|까지|부터|은|는|을|를|의)$/,'');
@@ -285,16 +285,16 @@ function parseCh(q){q=q.trim();let m=/channel\/(UC[\w-]{20,})/.exec(q);if(m)retu
 /* 채널 분석: 이 채널에서 통하는 것 (요일·시간대·길이·제목 단어) */
 function chInsight(vs){const now=Date.now(),U=vs.filter(v=>now-new Date(v.at)>=3*864e5&&v.contrib>0);if(U.length<8)return '';
  const kst=v=>new Date(new Date(v.at).getTime()+9*3600e3),grp=(keys,f)=>{const m=keys.map(()=>[]);U.forEach(v=>{const i=f(v);if(i>=0)m[i].push(v.contrib)});return keys.map((k,i)=>({k,n:m[i].length,x:m[i].length>=2?med(m[i]):0}))};
- const box=(t,rows,note)=>{const mx=Math.max(...rows.map(r=>r.x),1),best=rows.reduce((a,r)=>r.n>=3&&r.x>(a?a.x:0)?r:a,null);
+ const box=(t,rows,note)=>{const mx=Math.max(...rows.map(r=>r.x),1),need=Math.max(3,Math.round(U.length*.05)),best=rows.reduce((a,r)=>r.n>=need&&r.x>(a?a.x:0)?r:a,null);
   return '<div class="ib"><b>'+t+'</b>'+(best?'<p>가장 잘 된 때: <em>'+esc(best.k)+'</em> · 평소의 '+best.x.toFixed(1)+'배</p>':'<p>&nbsp;</p>')+rows.map(r=>'<div class="ir'+(best&&r===best?' on':'')+'"><span>'+esc(r.k)+'</span><i><s style="width:'+(r.x/mx*100).toFixed(0)+'%"></s></i><small>'+(r.n>=2?r.x.toFixed(1)+'배':'-')+' <u>'+r.n+'개</u></small></div>').join('')+(note?'<p class="in">'+note+'</p>':'')+'</div>'};
  const day=grp(['월','화','수','목','금','토','일'],v=>(kst(v).getUTCDay()+6)%7);
  const hr=grp(['새벽 0~6시','오전 6~12시','오후 12~18시','저녁 18~24시'],v=>Math.floor(kst(v).getUTCHours()/6));
  const len=grp(['1분 미만','1~4분','4~10분','10~20분','20분 이상'],v=>v.sec<60?0:v.sec<240?1:v.sec<600?2:v.sec<1200?3:4);
  const wm=new Map();U.forEach(v=>{const seen=new Set();v.title.toLowerCase().replace(/[^0-9a-z가-힣\s]/g,' ').split(/\s+/).forEach(t=>{if(t.length>=3)t=t.replace(/(으로|에서|에게|까지|부터|은|는|을|를|의)$/,'');if(t.length<2||STOP.has(t)||/^\d+$/.test(t)||seen.has(t))return;seen.add(t);const a=wm.get(t)||[];a.push(v.contrib);wm.set(t,a)})});
- const words=[...wm].filter(([t,a])=>a.length>=2&&a.length<U.length*.6).map(([t,a])=>({k:t,n:a.length,x:med(a)})).filter(r=>r.x>=1.2).sort((a,b)=>b.x-a.x).slice(0,6);
+ const words=[...wm].filter(([t,a])=>a.length>=(U.length>=60?3:2)&&a.length<U.length*.6).map(([t,a])=>({k:t,n:a.length,x:med(a)})).filter(r=>r.x>=1.2).sort((a,b)=>b.x-a.x).slice(0,6);
  return '<h2 class="sec">이 채널에서 통하는 것 <span>올린 지 3일 넘은 '+U.length+'개 · 같은 길이 영상의 평소 조회수 대비(중앙값) · 한국 시간 기준 · 떡상 레이더 계산</span></h2><div class="ins">'
   +box('올린 요일',day)+box('올린 시간대',hr)+box('영상 길이',len,'쇼츠와 일반 영상은 각자의 평소 조회수와 비교합니다')
-  +(words.length?box('잘 된 제목에 자주 나온 말',words,'2개 이상 영상의 제목에 나온 말 중 평소보다 잘 된 것'):'')+'</div>'}
+  +(words.length?box('잘 된 제목에 자주 나온 말',words,(U.length>=60?3:2)+'개 이상 영상의 제목에 나온 말 중 평소보다 잘 된 것'):'')+'</div>'}
 async function analyze(q){const p=parseCh(q||'');if(!p){state('분석할 채널의 URL 또는 @핸들을 위 검색창에 입력하세요.','info');return}
  if(!DEMO&&!OWNER&&used('ch')>=LIM.ch){state('오늘 무료 채널 분석('+LIM.ch+'회)을 사용했습니다. 내일 다시 이용할 수 있습니다. <a href="/pro/">플러스는 하루 10회, 프로는 50회</a>','err');return}
  state('채널을 분석하고 있습니다');
