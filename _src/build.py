@@ -51,7 +51,7 @@ def page(path, title, desc, body, extra_head='', view='', css=''):
     h = f"""<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{title}</title><meta name="description" content="{desc}"><link rel="canonical" href="{canon}">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="{canon}"><meta property="og:site_name" content="떡상 레이더">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">{FONTS}
+<meta name="naver-site-verification" content="434cbbf3b2f42a342dcf0327e07fa67908d1ddbf"><link rel="icon" href="/favicon.svg" type="image/svg+xml">{FONTS}
 <style>{BASE}{css}</style>{extra_head}</head><body data-view="{view}">
 <header class="mh"><button class="hb" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="logo" href="/">{LOGO}<span>떡상레이더</span><sup>KR</sup></a>
 <div class="sf"><form id="f-q" action="/search/" role="search"><input id="q" name="q" type="search" placeholder="검색" autocomplete="off"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button></form></div><span class="beta">무료 베타</span></header>
