@@ -1,0 +1,30 @@
+name: 오늘의 떡상 영상 수집
+on:
+  schedule:
+    - cron: '7 21 * * *'   # 매일 한국 시간 06:07
+  workflow_dispatch:
+  push:
+    paths: ['_src/collect.py', '.github/workflows/collect.yml']
+permissions:
+  contents: write
+concurrency: collect
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 수집
+        env:
+          YT_KEY: ${{ secrets.YT_KEY != '' && secrets.YT_KEY || vars.YT_KEY_PUBLIC }}
+        run: |
+          if [ -z "$YT_KEY" ]; then export YT_KEY="$(grep -o "KEY='AIza[^']*'" index.html | head -1 | cut -d"'" -f2)"; fi
+          python _src/collect.py
+      - name: 저장
+        run: |
+          git config user.name "tteoksang-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/feed.json
+          git diff --cached --quiet || git commit -m "오늘의 떡상 영상 갱신 $(date -u +%F)"
+          git push
