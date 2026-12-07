@@ -1,0 +1,46 @@
+name: 사이트 배포 + 오늘의 떡상 수집
+# 떡상 목록(data/feed.json)은 저장소에 커밋하지 않고, 매일 새로 받아 사이트와 함께 배포한다.
+# (YouTube API 데이터를 저장소 기록에 쌓아 두지 않기 위해: 최신 목록 1개만 배포본에 존재)
+on:
+  schedule:
+    - cron: '7 21 * * *'   # 매일 한국 시간 06:07
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.d.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 오늘의 떡상 수집
+        env:
+          YT_KEY: ${{ secrets.YT_KEY }}
+        run: |
+          mkdir -p data
+          if [ -z "$YT_KEY" ]; then export YT_KEY="$(grep -o "KEY='AIza[^']*'" index.html | head -1 | cut -d"'" -f2)"; fi
+          # 푸시로 배포할 때는 오늘 이미 받은 목록이 있으면 다시 받지 않는다(한도 절약)
+          if [ "${{ github.event_name }}" = "push" ] && curl -fsS https://tteoksang.com/data/feed.json -o data/feed.json; then
+            python3 -c "import json,datetime as d;u=json.load(open('data/feed.json'))['updated'][:10];t=(d.datetime.utcnow()+d.timedelta(hours=9)).date().isoformat();exit(0 if u>=str(d.date.fromisoformat(t)-d.timedelta(days=1)) else 1)" && { echo "기존 목록 재사용"; exit 0; }
+          fi
+          python _src/collect.py || curl -fsS https://tteoksang.com/data/feed.json -o data/feed.json
+      - name: 배포본 묶기
+        run: |
+          mkdir _site
+          tar --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./_src -cf - . | tar -xf - -C _site
+          ls _site
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: _site }
+      - id: d
+        uses: actions/deploy-pages@v4
