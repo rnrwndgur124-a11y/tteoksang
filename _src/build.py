@@ -32,7 +32,7 @@ body.mini .side{width:72px;padding:4px}body.mini .side a{flex-direction:column;g
 @media(max-width:800px){.side{display:none}body.open .side{display:block;width:240px!important;padding:12px!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.4)}body.open .side a{flex-direction:row!important;height:40px!important;font-size:14px!important;justify-content:flex-start!important;padding:0 12px!important}.main,body .main{margin-left:0!important;padding:56px 12px 40px}.beta,.logo sup{display:none}.mh{gap:8px;padding:0 8px}.logo span{display:none}.sf button{width:48px}}
 """
 LOGO = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#0f0f0f"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M16 16 24.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="11" r="2.4" fill="#ff3d3d"/></svg>'
-NAV = """<a href="/" data-nav="find"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg><span>동영상 찾기</span></a><a href="/channels/" data-nav="channels"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>채널 찾기</span></a><a href="/channel/" data-nav="channel"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>채널 분석</span></a><a href="/trending/" data-nav="trending"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg><span>인기 동영상</span></a><a href="/library/" data-nav="library"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>보관함</span></a>"""
+NAV = """<a href="/" data-nav="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>오늘의 떡상</span></a><a href="/search/" data-nav="find"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" fill="none"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/></svg><span>동영상 찾기</span></a><a href="/channels/" data-nav="channels"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>채널 찾기</span></a><a href="/channel/" data-nav="channel"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>채널 분석</span></a><a href="/trending/" data-nav="trending"><svg viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5.5 1-8.5z"/></svg><span>인기 동영상</span></a><a href="/library/" data-nav="library"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>보관함</span></a>"""
 NAV2 = """<a href="/guide/" data-nav="guide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16.5v-5M12 7.5h.01"/></svg><span>가이드</span></a><a href="/about/" data-nav="about"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>서비스 소개</span></a>"""
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap">'
 
@@ -44,11 +44,11 @@ def page(path, title, desc, body, extra_head='', view='', css=''):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">{FONTS}
 <style>{BASE}{css}</style>{extra_head}</head><body data-view="{view}">
 <header class="mh"><button class="hb" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="logo" href="/">{LOGO}<span>떡상레이더</span><sup>KR</sup></a>
-<div class="sf"><form id="f-q" action="/" role="search"><input id="q" name="q" type="search" placeholder="검색" autocomplete="off"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button></form></div><span class="beta">무료 베타</span></header>
+<div class="sf"><form id="f-q" action="/search/" role="search"><input id="q" name="q" type="search" placeholder="검색" autocomplete="off"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button></form></div><span class="beta">무료 베타</span></header>
 <nav class="side">{NAV}<hr><div class="sh x2">도움말</div>{NAV2}<hr><div class="fine"><a href="/privacy/">개인정보처리방침</a><a href="/terms/">이용약관</a><a href="https://aimanleb.com/" target="_blank" rel="noopener">AI만렙</a><br>YouTube API 서비스를 사용하며 YouTube·Google과 제휴하지 않은 독립 서비스입니다. <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube 약관</a><br>© 2026 떡상 레이더<br>문의 rnrwndgur124@naver.com</div></nav>
 <main class="main">{body}</main>
 <script>{{const v=document.body.dataset.view;document.querySelectorAll('[data-nav]').forEach(a=>{{if(a.dataset.nav===v)a.classList.add('on')}});
-const f=document.getElementById('f-q');if(!['find','channels','channel'].includes(v))f.onsubmit=e=>{{e.preventDefault();location.href='/?q='+encodeURIComponent(document.getElementById('q').value)}};
+const f=document.getElementById('f-q');if(!['find','channels','channel'].includes(v))f.onsubmit=e=>{{e.preventDefault();location.href='/search/?q='+encodeURIComponent(document.getElementById('q').value)}};
 document.getElementById('menu').onclick=()=>{{const b=document.body;if(innerWidth<=800)b.classList.toggle('open');else if(innerWidth<=1312)b.classList.toggle('full');else b.classList.toggle('mini')}};
 document.addEventListener('click',e=>{{if(document.body.classList.contains('open')&&!e.target.closest('.side,#menu'))document.body.classList.remove('open')}})}}</script></body></html>"""
     d = OUT + '/' + path
@@ -60,7 +60,8 @@ app = open(H + '/app.html').read().replace('__YT_API_KEY__', K)
 T = '떡상 레이더 - 유튜브 동영상 성과 분석·채널 분석 무료 도구'
 D = '채널 평균과 구독자 수 대비 성과가 높은 유튜브 동영상을 찾고, 채널의 평소 조회수·업로드 주기·최근 추세를 분석하는 무료 도구. 로그인 없이 사용.'
 ld = {"@context": "https://schema.org", "@type": "WebApplication", "name": "떡상 레이더", "url": U, "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": D}
-page('', T, D, app, '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', 'find', css)
+page('', T, D, app, '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>', 'home', css)
+page('search/', '동영상 찾기 | 떡상 레이더', '키워드로 최근 유튜브 동영상을 모아 채널 대비·구독자 대비 성과로 정렬합니다.', app, '', 'find', css)
 page('channels/', '채널 찾기 | 떡상 레이더', '키워드로 유튜브 채널을 찾아 구독자, 동영상 수, 동영상당 평균 조회수를 비교합니다.', app, '', 'channels', css)
 page('channel/', '채널 분석 | 떡상 레이더', '유튜브 채널의 최근 동영상 200개를 평소 조회수와 비교해 채널 대비 성과, 업로드 주기, 최근 추세를 분석합니다.', app, '', 'channel', css)
 page('trending/', '인기 동영상 | 떡상 레이더', '한국·미국·일본 유튜브 인기 동영상을 채널 대비·구독자 대비 성과와 함께 봅니다.', app, '', 'trending', css)
@@ -75,6 +76,21 @@ page('guide/', '가이드 - 채널 대비·구독자 대비 계산 기준 | 떡�
 <h2>사용법</h2><ol><li>동영상 찾기에서 키워드를 검색하고, 위쪽 칩에서 기간·구독자 규모·길이·지역을 고릅니다.</li><li>열 제목을 눌러 채널 대비나 구독자 대비 순으로 정렬합니다.</li><li>참고할 영상을 선택하고 [보관함에 추가]을 누르면 보관함에 모입니다. 관련 없는 영상·채널은 [숨기기]·[채널 숨기기]로 결과에서 뺍니다.</li><li>[CSV 내보내기]로 결과를 엑셀에서 열 수 있는 파일로 내려받습니다.</li></ol>
 <h2>데이터와 한계</h2><p>모든 숫자는 YouTube Data API가 공개하는 값입니다. 구독자 수는 YouTube가 반올림해 공개하고, 조회수는 몇 시간 늦게 반영될 수 있습니다. 노출 클릭률·시청 시간처럼 채널 주인만 볼 수 있는 값은 제공하지 않습니다.</p>
 <h2>이용 한도</h2><p>YouTube API 사용량 때문에 키워드 검색(동영상·채널)은 하루 8회, 채널 분석은 하루 30회까지 이용할 수 있습니다. 인기 동영상은 한도 없이 볼 수 있습니다.</p></div>""")
+
+
+# ---- Pro 요금
+page('pro/', 'Pro 요금 | 떡상 레이더', '떡상 레이더 Pro: 15개 분야 떡상 영상 전체, 작은 채널 필터, 매일 아침 알림, 검색 무제한. 월 9,900원.', """<div class="pro">
+<div class="phero"><h1>다음 영상 주제,<br>감 말고 데이터로 고르세요</h1><p>매일 아침 한국 유튜브에서 구독자보다 훨씬 많이 터진 영상을 분야별로 모아 드립니다.</p></div>
+<div class="plans">
+<div class="plan"><h2>무료</h2><div class="price">0원</div><ul><li>분야별 떡상 영상 상위 3개</li><li>키워드 검색 하루 8회</li><li>채널 분석 하루 30회</li><li>인기 동영상 차트</li><li>보관함·CSV 내보내기</li></ul><a class="pbtn" href="/">무료로 쓰기</a></div>
+<div class="plan hot"><span class="rec">추천</span><h2>Pro</h2><div class="price">9,900원<small> / 월</small></div><div class="yr">1년 결제 99,000원 (2개월 무료)</div><ul><li><b>15개 분야 떡상 영상 전체</b> (분야당 최대 30개, 매일 갱신)</li><li><b>구독자 1만 이하 작은 채널만</b> 골라 보기</li><li><b>매일 아침 내 분야 알림</b></li><li>키워드 검색 무제한</li><li>경쟁 채널 등록 후 새 떡상 영상 알림</li><li>AI 제목 분석 질문 무제한</li></ul><a class="pbtn dark" href="https://maily.so/aimanleb" target="_blank" rel="noopener">출시 알림 받기</a><p class="soon">결제 기능 준비 중입니다. 출시되면 7일 무료 체험으로 시작할 수 있습니다.</p></div>
+</div>
+<div class="doc"><h2>자주 묻는 질문</h2>
+<details><summary>언제든 해지할 수 있나요?</summary><p>네. 결제 기능이 열리면 마이페이지에서 클릭 한 번으로 해지할 수 있고, 남은 기간까지는 계속 이용할 수 있습니다.</p></details>
+<details><summary>데이터는 어디서 오나요?</summary><p>YouTube Data API로 공개된 조회수·구독자 수를 매일 새로 불러옵니다. 배수(구독자 대비, 채널 대비)는 떡상 레이더가 계산한 값이며 YouTube가 제공하는 수치가 아닙니다.</p></details>
+<details><summary>무료로도 충분하지 않나요?</summary><p>무료로도 분야별 상위 영상과 검색·채널 분석을 쓸 수 있습니다. 매일 주제를 찾아야 하는 분, 작은 채널이 터뜨린 주제를 따라가고 싶은 분께 Pro가 맞습니다.</p></details>
+<details><summary>출시 알림은 어떻게 받나요?</summary><p>[출시 알림 받기]를 누르면 운영사 AI만렙의 뉴스레터 구독 페이지로 이동합니다. Pro가 열리면 뉴스레터로 가장 먼저 알려 드립니다.</p></details>
+</div></div>""", '', 'pro', css)
 
 # ---- 소개
 page('about/', '서비스 소개 | 떡상 레이더', '떡상 레이더는 유튜브 크리에이터를 위한 무료 영상 성과 분석 도구입니다.', """<div class="doc"><h1>서비스 소개</h1>
@@ -102,7 +118,7 @@ page('terms/', '이용약관 | 떡상 레이더', '떡상 레이더 이용약관
 
 open(OUT + '/favicon.svg', 'w').write(LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))
 open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\nSitemap: ' + U + 'sitemap.xml\n')
-open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{U}{p}</loc><lastmod>2026-12-07</lastmod></url>' for p in ['', 'channels/', 'channel/', 'trending/', 'guide/', 'about/', 'privacy/', 'terms/']) + '</urlset>')
+open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{U}{p}</loc><lastmod>2026-12-07</lastmod></url>' for p in ['', 'search/', 'channels/', 'channel/', 'trending/', 'pro/', 'guide/', 'about/', 'privacy/', 'terms/']) + '</urlset>')
 if not PFX: open(OUT + '/CNAME', 'w').write(DOM + '\n')
 elif os.path.exists(OUT + '/CNAME'): os.remove(OUT + '/CNAME')
 if PFX:
