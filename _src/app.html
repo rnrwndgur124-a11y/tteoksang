@@ -168,7 +168,6 @@ async function analyze(q){const p=parseCh(q||'');if(!p){state('분석할 채널�
 
 
 /* 오늘의 떡상 (홈) */
-const FREE_N=3;
 function cardLocked(v){const w=[5,7,4,6,3];const bars=n=>'<span class="bar" style="width:'+n+'em"></span>';return '<div class="card lk"><a class="th" href="/pro/"><canvas class="mz" data-src="'+esc(v.thumb||'')+'" width="16" height="9"></canvas><span class="xb">구독자 대비 ??배</span><span class="lkb">Pro</span></a><div class="cm"><span class="cav"></span><div><span class="t">'+bars(9)+bars(6)+'</span><span class="chn">'+bars(5)+'</span><span class="sm">'+bars(8)+'</span></div></div></div>'}
 function mosaic(){document.querySelectorAll('canvas.mz').forEach(c=>{const u=c.dataset.src;const x=c.getContext('2d');x.fillStyle='#2a2a2a';x.fillRect(0,0,16,9);if(!u)return;const im=new Image();im.onload=()=>{try{x.drawImage(im,0,0,16,9)}catch(e){}};im.src=u})}
 function cardHome(v,locked){return '<div class="card'+(locked?' lk':'')+'">'+thumb(v).replace('</a>','<span class="xb">구독자 대비 '+(v.perf>=10?Math.round(v.perf):v.perf.toFixed(1))+'배</span></a>')+'<div class="cm"><span class="cav">'+(v.av?'<img loading="lazy" src="'+esc(v.av)+'" alt="">':esc((v.ch||'?').slice(0,1)))+'</span><div><a class="t" href="'+vurl(v)+'" target="_blank" rel="noopener">'+esc(v.title)+'</a><a class="chn" href="/channel/?ch='+encodeURIComponent(v.chId)+'">'+esc(v.ch)+' · 구독자 '+kfmt(v.subs)+'</a><span class="sm">조회수 '+kfmt(v.views)+'회 · '+ago(v.at)+(v.contrib?' · 채널 평균의 '+(v.contrib>=10?Math.round(v.contrib):v.contrib.toFixed(1))+'배':'')+'</span></div></div></div>'}
@@ -180,16 +179,18 @@ async function loadHome(){$('#chips').hidden=true;$('#toolbar').hidden=true;$('#
  renderHome()}
 function renderHome(){const cats=FEED.cats.filter(c=>LIST(c).length);if(HC!=='all'&&!cats.some(c=>c.id===HC))HC='all';
  const upd=new Date(FEED.updated),tot=cats.reduce((a,c)=>a+LIST(c).length,0);
- let items,more;
- if(HC==='all'){items=cats.map(c=>LIST(c)[0]).filter(Boolean).sort((a,b)=>b.perf-a.perf);more=tot-items.length}
- else{const c=cats.find(c=>c.id===HC);let list=LIST(c);if(SMALL)list=list.filter(v=>v.subs<=10000);items=list;more=0}
- const free=HC==='all'?items:items.slice(0,FREE_N),locked=HC==='all'?[]:items.slice(FREE_N,FREE_N+6),rest=HC==='all'?more:Math.max(items.length-FREE_N,0);
+ const tops=cats.map(c=>LIST(c)[0]).filter(Boolean).sort((a,b)=>b.perf-a.perf),FREE_ID=tops.length?tops[0].id:'';
+ let items;
+ if(HC==='all')items=tops;
+ else{const c=cats.find(c=>c.id===HC);let list=LIST(c);if(SMALL)list=list.filter(v=>v.subs<=10000);items=list.slice()}
+ items.sort((a,b)=>(b.id===FREE_ID)-(a.id===FREE_ID));
+ const free=items.filter(v=>v.id===FREE_ID),locked=items.filter(v=>v.id!==FREE_ID).slice(0,HC==='all'?15:12),rest=(HC==='all'?tot:items.length)-free.length-locked.length;
  let h=(FEED.demo?'<div class="note">수집 서버 연결 전이라 <b>예시 데이터</b>로 보여 드리는 화면입니다.</div>':'')
   +'<div class="hhead"><div><h1>오늘의 떡상 영상</h1><p>최근 7일 한국 유튜브에서 <b>구독자 수보다 훨씬 많이 터진</b> 영상만 골랐습니다 · '+(upd.getMonth()+1)+'월 '+upd.getDate()+'일 '+String(upd.getHours()).padStart(2,'0')+':'+String(upd.getMinutes()).padStart(2,'0')+' 업데이트 · '+tot+'개</p></div><a class="pill dark" href="/pro/">Pro 알아보기</a></div>'
   +'<div class="fmt"><button data-f="long" class="'+(FMT==='long'?'on':'')+'">롱폼 (4~20분)</button><button data-f="short" class="'+(FMT==='short'?'on':'')+'">쇼츠·짧은 영상</button></div>'+'<div class="cats"><button data-c="all" class="'+(HC==='all'?'on':'')+'">분야별 1위</button>'+cats.map(c=>'<button data-c="'+c.id+'" class="'+(HC===c.id?'on':'')+'">'+esc(c.name)+' <small>'+LIST(c).length+'</small></button>').join('')+'</div>';
  if(HC!=='all')h+='<label class="sw"><input type="checkbox" id="small"'+(SMALL?' checked':'')+'> 구독자 1만 이하 채널만 <span class="probadge">Pro</span></label>';
  h+='<div class="grid">'+free.map(v=>cardHome(v,false)).join('')+(locked.length?locked.map(cardLocked).join(''):'')+'</div>';
- if(rest>0)h+='<div class="lock"><div class="lki"><i>🔒</i></div><div><b>'+(HC==='all'?'분야별 떡상 영상 '+rest+'개 더':'이 분야 떡상 영상 '+rest+'개 더')+'</b><span>Pro에서는 15개 분야 전체 목록, 구독자 1만 이하 작은 채널만 보기, 매일 아침 내 분야 알림을 쓸 수 있습니다.</span></div><a class="pill dark" href="/pro/">Pro 요금 보기</a></div>';
+ if(locked.length||rest>0)h+='<div class="lock"><div class="lki"><i>🔒</i></div><div><b>오늘 무료 공개는 1개뿐 · 나머지 '+(tot-1)+'개는 Pro 전용</b><span>Pro에서는 15개 분야 떡상 영상 전체, 구독자 1만 이하 작은 채널만 보기, 매일 아침 내 분야 알림을 쓸 수 있습니다.</span></div><a class="pill dark" href="/pro/">Pro로 전부 보기</a></div>';
  h+='<div class="hint3"><a href="/channel/" class="hcard"><b>내 채널 무료 진단</b><span>평소 조회수, 업로드 주기, 최근 추세를 바로 확인</span></a><a href="/search/" class="hcard"><b>키워드로 직접 찾기</b><span>내 주제에서 터진 영상만 골라 보기</span></a><a href="/trending/" class="hcard"><b>지금 인기 동영상</b><span>한국·미국·일본 인기 차트</span></a></div>';
  $('#out').innerHTML=h;mosaic()}
 document.addEventListener('click',e=>{const f=e.target.closest('.fmt button');if(f){FMT=f.dataset.f;store.set('tr_fmt',FMT);renderHome();return}
