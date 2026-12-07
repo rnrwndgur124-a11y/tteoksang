@@ -80,6 +80,7 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}t
 .pro details{border-bottom:1px solid var(--line);padding:12px 0}.pro summary{font-weight:600;cursor:pointer}.pro details p{color:var(--sub);margin:8px 0 0}
 .phero h1 em{font-style:normal;color:var(--pri)}
 .card.lk .th img,.card.lk .th .ph{opacity:.4}
+.fmt{display:inline-flex;background:var(--chip);border-radius:10px;padding:3px;margin-bottom:10px}.fmt button{border:0;background:none;color:var(--sub);font:inherit;font-weight:600;padding:7px 14px;border-radius:8px;cursor:pointer}.fmt button.on{background:var(--bg);color:var(--ink)}
 </style></head><body data-view="channel">
 <header class="mh"><button class="hb" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="logo" href="/tteoksang/"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ff0033"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M16 16 24.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="11" r="2.4" fill="#ffd400"/></svg><span>떡상레이더</span><sup>KR</sup></a>
 <div class="sf"><form id="f-q" action="/tteoksang/search/" role="search"><input id="q" name="q" type="search" placeholder="검색" autocomplete="off"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button></form></div><span class="beta">무료 베타</span></header>
@@ -256,26 +257,28 @@ async function analyze(q){const p=parseCh(q||'');if(!p){state('분석할 채널�
 /* 오늘의 떡상 (홈) */
 const FREE_N=3;
 function cardHome(v,locked){return '<div class="card'+(locked?' lk':'')+'">'+thumb(v).replace('</a>','<span class="xb">구독자 대비 '+(v.perf>=10?Math.round(v.perf):v.perf.toFixed(1))+'배</span></a>')+'<div class="cm"><span class="cav">'+(v.av?'<img loading="lazy" src="'+esc(v.av)+'" alt="">':esc((v.ch||'?').slice(0,1)))+'</span><div><a class="t" href="'+vurl(v)+'" target="_blank" rel="noopener">'+esc(v.title)+'</a><a class="chn" href="/tteoksang/channel/?ch='+encodeURIComponent(v.chId)+'">'+esc(v.ch)+' · 구독자 '+kfmt(v.subs)+'</a><span class="sm">조회수 '+kfmt(v.views)+'회 · '+ago(v.at)+(v.contrib?' · 채널 평균의 '+(v.contrib>=10?Math.round(v.contrib):v.contrib.toFixed(1))+'배':'')+'</span></div></div></div>'}
-function demoFeed(){const d=demo();d.forEach(v=>{v.perf=v.views/Math.max(v.subs,100);v.contrib=v.views/v.chAvg});const names=[['ai','AI·테크'],['money','부업·재테크'],['game','게임'],['anime','애니·만화'],['food','먹방·요리']];return {updated:new Date().toISOString(),cats:names.map((n,i)=>({id:n[0],name:n[1],items:d.slice(i*20,i*20+20).sort((a,b)=>b.perf-a.perf)}))}}
-let FEED=null,HC=store.get('tr_cat','all'),SMALL=false;
+function demoFeed(){const d=demo();d.forEach(v=>{v.perf=v.views/Math.max(v.subs,100);v.contrib=v.views/v.chAvg});const names=[['ai','AI·테크'],['money','부업·재테크'],['game','게임'],['anime','애니·만화'],['food','먹방·요리']];return {updated:new Date().toISOString(),cats:names.map((n,i)=>{const it=d.slice(i*20,i*20+20).sort((a,b)=>b.perf-a.perf);return {id:n[0],name:n[1],long:it.filter(v=>v.sec>=240),short:it.filter(v=>v.sec<240)}})}}
+let FEED=null,HC=store.get('tr_cat','all'),SMALL=false,FMT=store.get('tr_fmt','long');
+const LIST=c=>(c[FMT]||c.items||[]);
 async function loadHome(){$('#chips').hidden=true;$('#toolbar').hidden=true;$('#out').innerHTML='<div class="state"><span class="spin"></span>오늘의 떡상 영상을 불러오고 있습니다</div>';
  try{if(DEMO)throw 0;const r=await fetch('data/feed.json',{cache:'no-cache'});if(!r.ok)throw 0;FEED=await r.json()}catch(e){FEED=demoFeed();FEED.demo=true}
  renderHome()}
-function renderHome(){const cats=FEED.cats.filter(c=>c.items.length);if(HC!=='all'&&!cats.some(c=>c.id===HC))HC='all';
- const upd=new Date(FEED.updated),tot=cats.reduce((a,c)=>a+c.items.length,0);
+function renderHome(){const cats=FEED.cats.filter(c=>LIST(c).length);if(HC!=='all'&&!cats.some(c=>c.id===HC))HC='all';
+ const upd=new Date(FEED.updated),tot=cats.reduce((a,c)=>a+LIST(c).length,0);
  let items,more;
- if(HC==='all'){items=cats.map(c=>c.items[0]).filter(Boolean).sort((a,b)=>b.perf-a.perf);more=tot-items.length}
- else{const c=cats.find(c=>c.id===HC);let list=c.items;if(SMALL)list=list.filter(v=>v.subs<=10000);items=list;more=0}
+ if(HC==='all'){items=cats.map(c=>LIST(c)[0]).filter(Boolean).sort((a,b)=>b.perf-a.perf);more=tot-items.length}
+ else{const c=cats.find(c=>c.id===HC);let list=LIST(c);if(SMALL)list=list.filter(v=>v.subs<=10000);items=list;more=0}
  const free=HC==='all'?items:items.slice(0,FREE_N),locked=HC==='all'?[]:items.slice(FREE_N,FREE_N+6),rest=HC==='all'?more:Math.max(items.length-FREE_N,0);
  let h=(FEED.demo?'<div class="note">수집 서버 연결 전이라 <b>예시 데이터</b>로 보여 드리는 화면입니다.</div>':'')
   +'<div class="hhead"><div><h1>오늘의 떡상 영상</h1><p>최근 7일 한국 유튜브에서 <b>구독자 수보다 훨씬 많이 터진</b> 영상만 골랐습니다 · '+(upd.getMonth()+1)+'월 '+upd.getDate()+'일 '+String(upd.getHours()).padStart(2,'0')+':'+String(upd.getMinutes()).padStart(2,'0')+' 업데이트 · '+tot+'개</p></div><a class="pill dark" href="/tteoksang/pro/">Pro 알아보기</a></div>'
-  +'<div class="cats"><button data-c="all" class="'+(HC==='all'?'on':'')+'">분야별 1위</button>'+cats.map(c=>'<button data-c="'+c.id+'" class="'+(HC===c.id?'on':'')+'">'+esc(c.name)+' <small>'+c.items.length+'</small></button>').join('')+'</div>';
+  +'<div class="fmt"><button data-f="long" class="'+(FMT==='long'?'on':'')+'">롱폼 (4~20분)</button><button data-f="short" class="'+(FMT==='short'?'on':'')+'">쇼츠·짧은 영상</button></div>'+'<div class="cats"><button data-c="all" class="'+(HC==='all'?'on':'')+'">분야별 1위</button>'+cats.map(c=>'<button data-c="'+c.id+'" class="'+(HC===c.id?'on':'')+'">'+esc(c.name)+' <small>'+LIST(c).length+'</small></button>').join('')+'</div>';
  if(HC!=='all')h+='<label class="sw"><input type="checkbox" id="small"'+(SMALL?' checked':'')+'> 구독자 1만 이하 채널만 <span class="probadge">Pro</span></label>';
  h+='<div class="grid">'+free.map(v=>cardHome(v,false)).join('')+(locked.length?locked.map(v=>cardHome(v,true)).join(''):'')+'</div>';
  if(rest>0)h+='<div class="lock"><div class="lki"><i>🔒</i></div><div><b>'+(HC==='all'?'분야별 떡상 영상 '+rest+'개 더':'이 분야 떡상 영상 '+rest+'개 더')+'</b><span>Pro에서는 15개 분야 전체 목록, 구독자 1만 이하 작은 채널만 보기, 매일 아침 내 분야 알림을 쓸 수 있습니다.</span></div><a class="pill dark" href="/tteoksang/pro/">Pro 요금 보기</a></div>';
  h+='<div class="hint3"><a href="/tteoksang/channel/" class="hcard"><b>내 채널 무료 진단</b><span>평소 조회수, 업로드 주기, 최근 추세를 바로 확인</span></a><a href="/tteoksang/search/" class="hcard"><b>키워드로 직접 찾기</b><span>내 주제에서 터진 영상만 골라 보기</span></a><a href="/tteoksang/trending/" class="hcard"><b>지금 인기 동영상</b><span>한국·미국·일본 인기 차트</span></a></div>';
  $('#out').innerHTML=h}
-document.addEventListener('click',e=>{const b=e.target.closest('.cats button');if(b){HC=b.dataset.c;store.set('tr_cat',HC);SMALL=false;renderHome();return}
+document.addEventListener('click',e=>{const f=e.target.closest('.fmt button');if(f){FMT=f.dataset.f;store.set('tr_fmt',FMT);renderHome();return}
+ const b=e.target.closest('.cats button');if(b){HC=b.dataset.c;store.set('tr_cat',HC);SMALL=false;renderHome();return}
  const l=e.target.closest('.card.lk');if(l){e.preventDefault();location.href='/pro/'}});
 document.addEventListener('change',e=>{if(e.target.id==='small'){e.target.checked=false;if(confirmPro())location.href='/pro/'}});
 function confirmPro(){toast('구독자 1만 이하 필터는 Pro 기능입니다');return true}

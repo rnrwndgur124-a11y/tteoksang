@@ -7,23 +7,25 @@ REF = os.environ.get('YT_REFERER', 'https://tteoksang.com/')
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'feed.json')
 API = 'https://www.googleapis.com/youtube/v3/'
 
+# (id, 이름, 검색어, 유튜브 카테고리 id 또는 None)
 CATS = [
-    ('ai', 'AI·테크', 'AI|챗GPT|인공지능|클로드|제미나이'),
-    ('money', '부업·재테크', '부업|재테크|월급|투자|수익'),
-    ('game', '게임', '게임|롤|메이플|발로란트|공략'),
-    ('anime', '애니·만화', '애니|만화|웹툰|원피스|애니메이션'),
-    ('food', '먹방·요리', '먹방|요리|레시피|맛집'),
-    ('vlog', '브이로그', '브이로그|일상|vlog'),
-    ('beauty', '뷰티·패션', '메이크업|화장품|패션|코디'),
-    ('edu', '교육·자기계발', '공부|자기계발|영어|강의|책 추천'),
-    ('fit', '운동·건강', '운동|다이어트|헬스|홈트|건강'),
-    ('music', '음악·커버', '커버|노래|cover|플레이리스트'),
-    ('pet', '반려동물', '강아지|고양이|반려동물'),
-    ('travel', '여행', '여행|해외여행|국내여행'),
-    ('car', '자동차', '자동차|시승기|중고차'),
-    ('movie', '영화·드라마', '영화 리뷰|드라마 리뷰|결말|넷플릭스'),
-    ('kids', '키즈·육아', '육아|아기|키즈'),
+    ('ai', 'AI·테크', 'AI|챗GPT|인공지능|클로드|제미나이', '28'),
+    ('money', '부업·재테크', '부업|재테크|월급|투자|주식|수익', None),
+    ('game', '게임', '게임|롤|메이플|발로란트|공략', '20'),
+    ('anime', '애니·만화', '애니|만화|웹툰|애니메이션|애니 리뷰', None),
+    ('food', '먹방·요리', '먹방|요리|레시피|맛집', None),
+    ('vlog', '브이로그', '브이로그|일상|vlog', '22'),
+    ('beauty', '뷰티·패션', '메이크업|화장품|패션|코디', '26'),
+    ('edu', '교육·자기계발', '공부|자기계발|영어|강의|책 추천', '27'),
+    ('fit', '운동·건강', '운동|다이어트|헬스|홈트|건강', '17'),
+    ('music', '음악·커버', '커버|노래|cover|플레이리스트', '10'),
+    ('pet', '반려동물', '강아지|고양이|반려동물', '15'),
+    ('travel', '여행', '여행|해외여행|국내여행|여행 브이로그', '19'),
+    ('car', '자동차', '자동차|시승기|중고차|자동차 리뷰', '2'),
+    ('movie', '영화·드라마', '영화 리뷰|드라마 리뷰|결말|넷플릭스', None),
+    ('kids', '키즈·육아', '육아|아기|육아 브이로그', None),
 ]
+HANGUL = re.compile('[가-힣]')
 
 
 def get(ep, **p):
@@ -48,6 +50,49 @@ def dur(s):
     return d * 86400 + h * 3600 + mi * 60 + se
 
 
+
+def collect(q, vcat, vd, after):
+    p = dict(part='snippet', q=q, type='video', maxResults=50, order='viewCount', publishedAfter=after,
+             regionCode='KR', relevanceLanguage='ko', safeSearch='moderate', videoDuration=vd)
+    if vcat: p['videoCategoryId'] = vcat
+    s = get('search', **p)
+    ids = [it['id']['videoId'] for it in s.get('items', []) if it.get('id', {}).get('videoId')]
+    if not ids: return []
+    v = get('videos', part='snippet,statistics,contentDetails', id=','.join(ids), maxResults=50)
+    vids = [x for x in v.get('items', []) if x['snippet'].get('liveBroadcastContent') == 'none' and HANGUL.search(x['snippet']['title'])]
+    chs = list({x['snippet']['channelId'] for x in vids})
+    cm = {}
+    for i in range(0, len(chs), 50):
+        c = get('channels', part='snippet,statistics', id=','.join(chs[i:i + 50]))
+        for it in c.get('items', []):
+            st = it['statistics']
+            vc = max(int(st.get('videoCount', 0) or 0), 1)
+            cm[it['id']] = {'subs': 0 if st.get('hiddenSubscriberCount') else int(st.get('subscriberCount', 0) or 0),
+                            'avg': int(st.get('viewCount', 0) or 0) / vc, 'vids': vc,
+                            'av': (it['snippet'].get('thumbnails', {}).get('default') or {}).get('url', '')}
+    rows = []
+    for x in vids:
+        sn, st = x['snippet'], x['statistics']
+        c = cm.get(sn['channelId'], {})
+        views = int(st.get('viewCount', 0) or 0); subs = c.get('subs', 0)
+        if subs < 100 or views < 3000: continue
+        r = {'id': x['id'], 'title': sn['title'], 'ch': sn['channelTitle'], 'chId': sn['channelId'], 'at': sn['publishedAt'],
+             'thumb': (sn['thumbnails'].get('medium') or sn['thumbnails'].get('default') or {}).get('url', ''),
+             'views': views, 'likes': int(st.get('likeCount', 0) or 0), 'cm': int(st.get('commentCount', 0) or 0),
+             'sec': dur(x['contentDetails'].get('duration')), 'subs': subs, 'chAvg': round(c.get('avg', 0)),
+             'chVids': c.get('vids', 0), 'av': c.get('av', '')}
+        r['perf'] = round(views / max(subs, 100), 2)
+        r['contrib'] = round(views / r['chAvg'], 2) if r['chAvg'] else 0
+        rows.append(r)
+    rows.sort(key=lambda r: r['perf'], reverse=True)
+    out, per = [], {}
+    for r in rows:  # 한 채널이 목록을 독차지하지 않게 채널당 2개까지
+        if per.get(r['chId'], 0) >= 2: continue
+        per[r['chId']] = per.get(r['chId'], 0) + 1
+        out.append(r)
+        if len(out) >= 30: break
+    return out
+
 def main():
     if not KEY:
         print('YT_KEY 없음'); sys.exit(1)
@@ -55,53 +100,17 @@ def main():
     after = (now - datetime.timedelta(days=7)).strftime('%Y-%m-%dT%H:%M:%SZ')
     feed = {'updated': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'window_days': 7, 'cats': []}
     total = 0
-    for cid, name, q in CATS:
-        try:
-            s = get('search', part='snippet', q=q, type='video', maxResults=50, order='viewCount',
-                    publishedAfter=after, regionCode='KR', relevanceLanguage='ko', safeSearch='moderate')
-            ids = [it['id']['videoId'] for it in s.get('items', []) if it.get('id', {}).get('videoId')]
-            if not ids:
-                continue
-            v = get('videos', part='snippet,statistics,contentDetails', id=','.join(ids), maxResults=50)
-            vids = [x for x in v.get('items', []) if x['snippet'].get('liveBroadcastContent') == 'none']
-            chs = list({x['snippet']['channelId'] for x in vids})
-            cm = {}
-            for i in range(0, len(chs), 50):
-                c = get('channels', part='snippet,statistics', id=','.join(chs[i:i + 50]))
-                for it in c.get('items', []):
-                    st = it['statistics']
-                    vc = max(int(st.get('videoCount', 0) or 0), 1)
-                    cm[it['id']] = {
-                        'subs': 0 if st.get('hiddenSubscriberCount') else int(st.get('subscriberCount', 0) or 0),
-                        'avg': int(st.get('viewCount', 0) or 0) / vc,
-                        'vids': vc,
-                        'av': (it['snippet'].get('thumbnails', {}).get('default') or {}).get('url', ''),
-                    }
-            rows = []
-            for x in vids:
-                sn, st = x['snippet'], x['statistics']
-                c = cm.get(sn['channelId'], {})
-                views = int(st.get('viewCount', 0) or 0)
-                subs = c.get('subs', 0)
-                if not subs or views < 1000:
-                    continue
-                rows.append({
-                    'id': x['id'], 'title': sn['title'], 'ch': sn['channelTitle'], 'chId': sn['channelId'],
-                    'at': sn['publishedAt'], 'thumb': (sn['thumbnails'].get('medium') or sn['thumbnails'].get('default') or {}).get('url', ''),
-                    'views': views, 'likes': int(st.get('likeCount', 0) or 0), 'cm': int(st.get('commentCount', 0) or 0),
-                    'sec': dur(x['contentDetails'].get('duration')), 'subs': subs, 'chAvg': round(c.get('avg', 0)),
-                    'chVids': c.get('vids', 0), 'av': c.get('av', ''),
-                })
-            for r in rows:
-                r['perf'] = round(r['views'] / max(r['subs'], 100), 2)
-                r['contrib'] = round(r['views'] / r['chAvg'], 2) if r['chAvg'] else 0
-            rows.sort(key=lambda r: r['perf'], reverse=True)
-            rows = rows[:30]
-            total += len(rows)
-            feed['cats'].append({'id': cid, 'name': name, 'items': rows})
-            print(cid, len(rows))
-        except Exception as e:
-            print('ERR', cid, e)
+    for cid, name, q, vcat in CATS:
+        entry = {'id': cid, 'name': name}
+        for fmt, vd in (('long', 'medium'), ('short', 'short')):
+            try:
+                entry[fmt] = collect(q, vcat, vd, after)
+                total += len(entry[fmt])
+                print(cid, fmt, len(entry[fmt]))
+            except Exception as e:
+                entry[fmt] = []
+                print('ERR', cid, fmt, e)
+        feed['cats'].append(entry)
     if total == 0:
         print('수집 실패: 0개'); sys.exit(1)
     feed['total'] = total
