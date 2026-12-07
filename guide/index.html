@@ -35,9 +35,9 @@ body.mini .side{width:72px;padding:4px}body.mini .side a{flex-direction:column;g
 <tr><td>구독자 대비</td><td>영상 조회수 ÷ 구독자 수(100명 미만은 100명)</td><td>채널 규모에 비해 얼마나 멀리 퍼졌는지</td></tr></table>
 <h2>배수 표시</h2><table><tr><th>표시</th><th>배수</th></tr><tr><td>빨간색</td><td>5배 이상</td></tr><tr><td>진한 글씨 + 파란 막대</td><td>1.5배 이상</td></tr><tr><td>보통 글씨</td><td>0.5배 이상</td></tr><tr><td>흐린 글씨</td><td>0.5배 미만</td></tr></table><p>배수 아래 막대는 로그 눈금이라 10배와 100배를 한 화면에서 비교할 수 있습니다.</p>
 <h2>기타 지표</h2><table><tr><td>일평균</td><td>조회수 ÷ 게시 후 지난 날 수</td></tr><tr><td>급상승</td><td>게시 7일 이내이면서 일평균 조회수가 채널 평균 조회수의 1/5 이상(최소 1,000회)</td></tr><tr><td>업로드 주기</td><td>최근 영상 30개 사이 간격의 중앙값</td></tr><tr><td>최근 10개 추세</td><td>최근 10개 영상 채널 대비 중앙값 ÷ 그 이전 20개 채널 대비 중앙값 − 1</td></tr><tr><td>인기 동영상</td><td>YouTube가 국가별로 제공하는 인기 동영상 차트 50개</td></tr></table>
-<h2>사용법</h2><ol><li>동영상 찾기에서 키워드를 검색하고, 위쪽 칩에서 기간·구독자 규모·길이·지역을 고릅니다.</li><li>열 제목을 눌러 채널 대비나 구독자 대비 순으로 정렬합니다.</li><li>참고할 영상을 선택하고 [보관함에 추가]을 누르면 보관함에 모입니다. 관련 없는 영상·채널은 [숨기기]·[채널 숨기기]로 결과에서 뺍니다.</li><li>[CSV 내보내기]로 결과를 엑셀에서 열 수 있는 파일로 내려받습니다.</li></ol>
+<h2>사용법</h2><ol><li>동영상 찾기에서 키워드를 검색하고, 위쪽 칩에서 기간·구독자 규모·길이·지역을 고릅니다.</li><li>열 제목을 눌러 채널 대비나 구독자 대비 순으로 정렬합니다.</li><li>참고할 영상을 선택하고 [보관함에 추가]을 누르면 보관함에 모입니다. 관련 없는 영상·채널은 [숨기기]·[채널 숨기기]로 결과에서 뺍니다.</li></ol>
 <h2>데이터와 한계</h2><p>모든 숫자는 YouTube Data API가 공개하는 값입니다. 구독자 수는 YouTube가 반올림해 공개하고, 조회수는 몇 시간 늦게 반영될 수 있습니다. 노출 클릭률·시청 시간처럼 채널 주인만 볼 수 있는 값은 제공하지 않습니다.</p>
-<h2>이용 한도</h2><p>YouTube API 사용량 때문에 무료 이용자는 키워드 검색(동영상·채널) 하루 1회, 채널 분석 하루 5회까지 이용할 수 있습니다. 인기 동영상은 한도 없이 볼 수 있습니다.</p></div></main>
+<h2>이용 한도</h2><p>YouTube API 사용량 때문에 무료 이용자는 키워드 검색(동영상·채널) 하루 1회, 채널 분석 하루 1회까지 이용할 수 있습니다. 인기 동영상은 한도 없이 볼 수 있습니다.</p></div></main>
 <script>{const v=document.body.dataset.view;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===v)a.classList.add('on')});
 const f=document.getElementById('f-q');if(!['find','channels','channel'].includes(v))f.onsubmit=e=>{e.preventDefault();location.href='/search/?q='+encodeURIComponent(document.getElementById('q').value)};
 document.getElementById('menu').onclick=()=>{const b=document.body;if(innerWidth<=800)b.classList.toggle('open');else if(innerWidth<=1312)b.classList.toggle('full');else b.classList.toggle('mini')};

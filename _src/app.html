@@ -30,7 +30,7 @@ const ago=d=>{const a=age(d);return a<1?Math.max(1,Math.round(a*24))+'시간 전
 const ymd=d=>{const x=new Date(d);if(isNaN(x))return '-';return x.getFullYear()+'. '+(x.getMonth()+1)+'. '+x.getDate()+'.'};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
-const LIM={q:1,ch:5};
+const LIM={q:1,ch:1};
 const OWNER_H='257c7f046be18cb5e2df353afde0e7c942e96cddbb58dd9819560dff42b56aa2';let OWNER=store.get('own','')===OWNER_H;
 async function ownerCheck(){const m=location.hash.match(/owner=([^&]+)/);if(!m)return;const v=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname+location.search);
  if(v==='off'){store.set('own','');OWNER=false}else{try{const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))].map(b=>b.toString(16).padStart(2,'0')).join('');if(h!==OWNER_H)return;store.set('own',h);OWNER=true}catch(e){return}}
@@ -147,7 +147,7 @@ async function loadHot(){state('인기 동영상을 불러오고 있습니다');
 function parseCh(q){q=q.trim();let m=/channel\/(UC[\w-]{20,})/.exec(q);if(m)return{id:m[1]};if(/^UC[\w-]{20,}$/.test(q))return{id:q};
  m=/@([^/?#\s]+)/.exec(q);if(m)return{handle:'@'+decodeURIComponent(m[1])};if(q&&!/[\s/]/.test(q))return{handle:'@'+q.replace(/^@/,'')};return null}
 async function analyze(q){const p=parseCh(q||'');if(!p){state('분석할 채널의 URL 또는 @핸들을 위 검색창에 입력하세요.','info');return}
- if(!DEMO&&!OWNER&&used('ch')>=LIM.ch){state('오늘 무료 채널 분석('+LIM.ch+'회)을 모두 사용했습니다. <a href="/pro/">Pro는 넉넉하게 쓸 수 있습니다</a>','err');return}
+ if(!DEMO&&!OWNER&&used('ch')>=LIM.ch){state('오늘 무료 채널 분석('+LIM.ch+'회)을 사용했습니다. 내일 다시 이용할 수 있습니다. <a href="/pro/">Pro는 넉넉하게 쓸 수 있습니다</a>','err');return}
  state('채널을 분석하고 있습니다');
  try{let info,vs;
   if(DEMO){vs=demo().map(v=>({...v,ch:'예시 채널',chId:'c0',subs:42800,chVids:312}));info={id:'c0',title:'예시 채널',handle:'@example',thumb:'',subs:42800,total:312,joined:'2023-03-02'}}
