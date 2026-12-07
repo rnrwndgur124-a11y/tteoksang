@@ -83,11 +83,25 @@ function showDetail(id){const v=DV.get(id);if(!v)return false;
  +'<h4>YouTube 공개 수치</h4><div class="dgrid">'+st('조회수',num(v.views))+st('좋아요',v.likes?num(v.likes):'비공개')+st('댓글',num(v.cm||0))+st('채널 평균 조회수',v.chAvg?kfmt(Math.round(v.chAvg)):'-')+'</div>'
  +'<h4>떡상 레이더 분석 <small>떡상 레이더가 직접 계산한 값 · YouTube 제공 지표 아님</small></h4><div class="dgrid">'+st('떡상 지수',sbadge(v.score||0)+'<small> / 100</small>')+st('채널 평균 대비',mult(v.contrib))+st('구독자 대비',mult(v.perf))+st('시간당 조회수',kfmt(Math.round(v.views/hrs))+'회')+st('하루 평균 조회수',kfmt(Math.round(v.views/d))+'회')+st('좋아요율',v.views&&v.likes?(v.likes/v.views*100).toFixed(2)+'%':'-')+st('댓글률',v.views?((v.cm||0)/v.views*100).toFixed(3)+'%':'-')+'</div>'
  +vchart(v)+(v.tags&&v.tags.length?'<h4>태그 <small>누르면 그 말로 검색합니다(검색 1회 사용)</small></h4><div class="dtags">'+v.tags.map(t=>'<a href="/search/?q='+encodeURIComponent(t)+'">#'+esc(t)+'</a>').join('')+'</div>':'')
+ +((v.cm||0)>0?'<h4>시청자 반응 <small>관련성 높은 댓글 20개를 YouTube에서 불러옵니다 · 저장하지 않음</small></h4><div id="dcm"><button class="pill" data-cm="'+esc(v.id)+'">댓글 반응 보기</button></div>':'')
  +'<p class="dnote">떡상 지수는 채널 평균 대비(50%)·구독자 대비(30%)·게시 후 지난 날짜(20%)로 떡상 레이더가 계산한 0~100 점수입니다. 70 이상이면 지금 크게 터지는 중일 가능성이 높습니다.</p></div>';
  const dl=$('#dlg');if(!dl)return false;dl.innerHTML=h;dl.hidden=false;document.body.classList.add('noscroll');return true}
+
+async function loadCm(id){const el=$('#dcm');if(!el)return;if(DEMO){el.innerHTML='<p class="dmt">예시 화면에서는 댓글을 불러오지 않습니다.</p>';return}
+ el.innerHTML='<p class="dmt">댓글을 불러오고 있습니다…</p>';
+ try{const j=await api('commentThreads',{part:'snippet',videoId:id,order:'relevance',maxResults:20,textFormat:'plainText'});
+  const cs=(j.items||[]).map(x=>{const c=x.snippet.topLevelComment.snippet;return {a:c.authorDisplayName||'',u:c.authorChannelUrl||'',t:c.textDisplay||'',l:+c.likeCount||0,r:+x.snippet.totalReplyCount||0,at:c.publishedAt}});
+  if(!cs.length){el.innerHTML='<p class="dmt">불러올 댓글이 없습니다.</p>';return}
+  const cnt=new Map();cs.forEach(c=>{const seen=new Set();c.t.toLowerCase().replace(/[^0-9a-z가-힣\s]/g,' ').split(/\s+/).forEach(t=>{if(t.length>=3)t=t.replace(/(으로|에서|에게|까지|부터|은|는|을|를|의|이|가|도)$/,'');if(t.length<2||STOP.has(t)||/^\d+$/.test(t)||seen.has(t))return;seen.add(t);cnt.set(t,(cnt.get(t)||0)+1)})});
+  const kw=[...cnt].filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,10),top=[...cs].sort((a,b)=>b.l-a.l).slice(0,5),q=cs.filter(c=>/[?？]/.test(c.t)).length;
+  el.innerHTML=(kw.length?'<p class="cmk"><span>댓글에 자주 나온 말</span>'+kw.map(x=>'<b>'+esc(x[0])+' <small>'+x[1]+'</small></b>').join('')+'</p>':'')
+   +'<p class="dmt">불러온 '+cs.length+'개 중 질문 댓글 '+q+'개'+(q?' · 다음 영상 주제 후보가 될 수 있습니다':'')+'</p>'
+   +'<ul class="cml">'+top.map(c=>'<li><div><a href="'+esc(c.u||'#')+'" target="_blank" rel="noopener">'+esc(c.a)+'</a><span>좋아요 '+num(c.l)+(c.r?' · 답글 '+num(c.r):'')+' · '+ago(c.at)+'</span></div><p>'+esc(c.t.length>160?c.t.slice(0,160)+'…':c.t)+'</p></li>').join('')+'</ul><p class="dmt"><a href="https://www.youtube.com/watch?v='+encodeURIComponent(id)+'" target="_blank" rel="noopener">YouTube에서 댓글 모두 보기</a></p>'}
+ catch(err){el.innerHTML='<p class="dmt">댓글을 불러올 수 없습니다'+(/disabled/i.test(err.message)?'(댓글이 꺼진 영상)':'')+'.</p>'}}
 function closeDetail(){const dl=$('#dlg');if(dl){dl.hidden=true;dl.innerHTML=''}document.body.classList.remove('noscroll')}
 document.addEventListener('click',e=>{
  const dv=e.target.closest('[data-dv]');if(dv&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&e.button===0){if(showDetail(dv.dataset.dv)){e.preventDefault();e.stopPropagation();return}}
+ const cmb=e.target.closest('[data-cm]');if(cmb){loadCm(cmb.dataset.cm);e.stopPropagation();return}
  if(e.target.closest('.dx')||e.target.id==='dlg'){closeDetail();e.stopPropagation();return}
  const sv=e.target.closest('[data-sv]');if(sv){const id=sv.dataset.sv;if(!isSaved(id)){saved.unshift(id);store.set('tr_saved',saved);vsnapSave([DV.get(id)])}sv.textContent='보관함에 있음';toast('보관함에 담았습니다');e.stopPropagation()}},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
