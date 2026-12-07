@@ -74,15 +74,15 @@ page('guide/', '가이드 - 채널 대비·구독자 대비 계산 기준 | 떡�
 <h2>기타 지표</h2><table><tr><td>일평균</td><td>조회수 ÷ 게시 후 지난 날 수</td></tr><tr><td>급상승</td><td>게시 7일 이내이면서 일평균 조회수가 채널 평균 조회수의 1/5 이상(최소 1,000회)</td></tr><tr><td>업로드 주기</td><td>최근 영상 30개 사이 간격의 중앙값</td></tr><tr><td>최근 10개 추세</td><td>최근 10개 영상 채널 대비 중앙값 ÷ 그 이전 20개 채널 대비 중앙값 − 1</td></tr><tr><td>인기 동영상</td><td>YouTube가 국가별로 제공하는 인기 동영상 차트 50개</td></tr></table>
 <h2>사용법</h2><ol><li>동영상 찾기에서 키워드를 검색하고, 위쪽 칩에서 기간·구독자 규모·길이·지역을 고릅니다.</li><li>열 제목을 눌러 채널 대비나 구독자 대비 순으로 정렬합니다.</li><li>참고할 영상을 선택하고 [보관함에 추가]을 누르면 보관함에 모입니다. 관련 없는 영상·채널은 [숨기기]·[채널 숨기기]로 결과에서 뺍니다.</li><li>[CSV 내보내기]로 결과를 엑셀에서 열 수 있는 파일로 내려받습니다.</li></ol>
 <h2>데이터와 한계</h2><p>모든 숫자는 YouTube Data API가 공개하는 값입니다. 구독자 수는 YouTube가 반올림해 공개하고, 조회수는 몇 시간 늦게 반영될 수 있습니다. 노출 클릭률·시청 시간처럼 채널 주인만 볼 수 있는 값은 제공하지 않습니다.</p>
-<h2>이용 한도</h2><p>YouTube API 사용량 때문에 키워드 검색(동영상·채널)은 하루 8회, 채널 분석은 하루 30회까지 이용할 수 있습니다. 인기 동영상은 한도 없이 볼 수 있습니다.</p></div>""")
+<h2>이용 한도</h2><p>YouTube API 사용량 때문에 무료 이용자는 키워드 검색(동영상·채널) 하루 1회, 채널 분석 하루 5회까지 이용할 수 있습니다. 인기 동영상은 한도 없이 볼 수 있습니다.</p></div>""")
 
 
 # ---- Pro 요금
 page('pro/', 'Pro 요금 | 떡상 레이더', '떡상 레이더 Pro: 15개 분야 떡상 영상 전체, 작은 채널 필터, 매일 아침 알림, 검색 무제한. 월 9,900원.', """<div class="pro">
 <div class="phero"><h1>다음 영상 주제,<br><em>감 말고 데이터로</em> 고르세요</h1><p>매일 아침 한국 유튜브에서 구독자보다 훨씬 많이 터진 영상을 분야별로 모아 드립니다.</p></div>
 <div class="plans">
-<div class="plan"><h2>무료</h2><div class="price">0원</div><ul><li>분야별 떡상 영상 상위 3개</li><li>키워드 검색 하루 8회</li><li>채널 분석 하루 30회</li><li>인기 동영상 차트</li><li>보관함·CSV 내보내기</li></ul><a class="pbtn" href="/">무료로 쓰기</a></div>
-<div class="plan hot"><span class="rec">추천</span><h2>Pro</h2><div class="price">9,900원<small> / 월</small></div><div class="yr">1년 결제 99,000원 (2개월 무료)</div><ul><li><b>15개 분야 떡상 영상 전체</b> (분야당 최대 30개, 매일 갱신)</li><li><b>구독자 1만 이하 작은 채널만</b> 골라 보기</li><li><b>매일 아침 내 분야 알림</b></li><li>키워드 검색 무제한</li><li>경쟁 채널 등록 후 새 떡상 영상 알림</li><li>AI 제목 분석 질문 무제한</li></ul><a class="pbtn dark" href="https://maily.so/aimanleb" target="_blank" rel="noopener">출시 알림 받기</a><p class="soon">결제 기능 준비 중입니다. 출시되면 7일 무료 체험으로 시작할 수 있습니다.</p></div>
+<div class="plan"><h2>무료</h2><div class="price">0원</div><ul><li>분야별 떡상 영상 상위 3개</li><li>키워드 검색 하루 1회</li><li>채널 분석 하루 5회</li><li>인기 동영상 차트</li><li>보관함·CSV 내보내기</li></ul><a class="pbtn" href="/">무료로 쓰기</a></div>
+<div class="plan hot"><span class="rec">추천</span><h2>Pro</h2><div class="price">9,900원<small> / 월</small></div><div class="yr">1년 결제 99,000원 (2개월 무료)</div><ul><li><b>15개 분야 떡상 영상 전체</b> (분야당 최대 30개, 매일 갱신)</li><li><b>구독자 1만 이하 작은 채널만</b> 골라 보기</li><li><b>매일 아침 내 분야 알림</b></li><li>키워드 검색·채널 분석 넉넉하게 (하루 30회)</li><li>경쟁 채널 등록 후 새 떡상 영상 알림</li><li>AI 제목 분석 질문 무제한</li></ul><a class="pbtn dark" href="https://maily.so/aimanleb" target="_blank" rel="noopener">출시 알림 받기</a><p class="soon">결제 기능 준비 중입니다. 출시되면 7일 무료 체험으로 시작할 수 있습니다.</p></div>
 </div>
 <div class="doc"><h2>자주 묻는 질문</h2>
 <details><summary>언제든 해지할 수 있나요?</summary><p>네. 결제 기능이 열리면 마이페이지에서 클릭 한 번으로 해지할 수 있고, 남은 기간까지는 계속 이용할 수 있습니다.</p></details>
