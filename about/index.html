@@ -37,4 +37,12 @@ body.mini .side{width:72px;padding:4px}body.mini .side a{flex-direction:column;g
 <script>{const v=document.body.dataset.view;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===v)a.classList.add('on')});
 const f=document.getElementById('f-q');if(!['find','channels','channel'].includes(v))f.onsubmit=e=>{e.preventDefault();location.href='/search/?q='+encodeURIComponent(document.getElementById('q').value)};
 document.getElementById('menu').onclick=()=>{const b=document.body;if(innerWidth<=800)b.classList.toggle('open');else if(innerWidth<=1312)b.classList.toggle('full');else b.classList.toggle('mini')};
-document.addEventListener('click',e=>{if(document.body.classList.contains('open')&&!e.target.closest('.side,#menu'))document.body.classList.remove('open')})}</script></body></html>
+document.addEventListener('click',e=>{if(document.body.classList.contains('open')&&!e.target.closest('.side,#menu'))document.body.classList.remove('open')})}</script><script>(()=>{try{const DB='https://tuzaworld-f5ebf-default-rtdb.asia-southeast1.firebasedatabase.app/tt/';const L=localStorage;const own=L.getItem('own');if(own&&own.length>12)return;
+let u=L.getItem('tt_uid');if(!u){u='u'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);L.setItem('tt_uid',u)}
+const put=(k,v)=>fetch(DB+k+'.json',{method:'PUT',body:JSON.stringify(v),keepalive:true}).catch(()=>{});
+const day=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+if(L.getItem('tt_vd')!==day){L.setItem('tt_vd',day);put('v/'+day+'/'+u,true)}
+if(!L.getItem('tt_u')){L.setItem('tt_u','1');put('u/'+u,true)}
+if(!sessionStorage.getItem('tt_rf')){sessionStorage.setItem('tt_rf','1');let h='';try{h=new URL(document.referrer).hostname}catch(e){}const us=new URLSearchParams(location.search).get('utm_source')||'';
+if(h!==location.hostname||us){const sr=/^(youtube|yt)/i.test(us)?'youtube':!h?'direct':/naver\./.test(h)?'naver':/(^|\.)google\./.test(h)?'google':/(daum\.net|kakao)/.test(h)?'daum':/bing\.com$/.test(h)?'bing':/(youtube\.com|youtu\.be)$/.test(h)?'youtube':/(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google|copilot\.microsoft)/.test(h)?'ai':/(facebook|instagram|threads|x\.com|t\.co|twitter|dcinside|clien|tistory|blog|cafe)/.test(h)?'social':'other';put('r/'+day+'/'+sr+'/'+u,true)}}
+const on=()=>{if(document.visibilityState==='visible')put('o/'+u,{t:{'.sv':'timestamp'}})};on();setInterval(on,30000)}catch(e){}})()</script></body></html>

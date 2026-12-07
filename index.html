@@ -81,6 +81,14 @@ td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}t
 .phero h1 em{font-style:normal;color:var(--pri)}
 .fmt{display:inline-flex;background:var(--chip);border-radius:10px;padding:3px;margin-bottom:10px}.fmt button{border:0;background:none;color:var(--sub);font:inherit;font-weight:600;padding:7px 14px;border-radius:8px;cursor:pointer}.fmt button.on{background:var(--bg);color:var(--ink)}
 .disc{margin:18px 0 4px;font-size:12px;line-height:1.6;color:var(--mut)}.disc b{color:var(--sub);font-weight:600}
+.ostat{background:#181818;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 18px;font-size:14px;color:var(--sub)}
+.ostat .oh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.ostat .oh b{color:var(--ink);font-size:16px}.ostat .oh small{color:var(--mut);font-size:12px}.ostat .oh .pill{margin-left:auto;padding:5px 12px;font-size:12px}
+.ostat .og{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.ostat .og div{background:#222;border-radius:10px;padding:10px}.ostat .og span{display:block;font-size:12px;color:var(--mut)}.ostat .og b{font-size:22px;color:var(--ink)}
+.ostat .og div:first-child b{color:#3ea6ff}.ostat .og div:nth-child(2) b{color:var(--red)}
+.ostat .ob{display:flex;gap:6px;align-items:flex-end;height:90px;margin:14px 0 6px}.ostat .ob i{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-style:normal}
+.ostat .ob u{display:block;width:70%;background:var(--red);border-radius:4px 4px 0 0}.ostat .ob s{text-decoration:none;font-size:11px;color:var(--sub)}.ostat .ob em{font-style:normal;font-size:11px;color:var(--mut);margin-top:4px}
+.ostat .osrc{font-size:13px;color:var(--sub)}
+@media(max-width:640px){.ostat .og{grid-template-columns:repeat(3,1fr)}}
 </style><script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "떡상 레이더", "url": "https://tteoksang.com/", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "채널 평균과 구독자 수 대비 성과가 높은 유튜브 동영상을 찾고, 채널의 평소 조회수·업로드 주기·최근 추세를 분석하는 무료 도구. 로그인 없이 사용."}</script></head><body data-view="home">
 <header class="mh"><button class="hb" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="logo" href="/"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ff0033"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M16 16 24.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="11" r="2.4" fill="#ffd400"/></svg><span>떡상레이더</span><sup>KR</sup></a>
 <div class="sf"><form id="f-q" action="/search/" role="search"><input id="q" name="q" type="search" placeholder="검색" autocomplete="off"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button></form></div><span class="beta">무료 베타</span></header>
@@ -265,6 +273,14 @@ const LIST=c=>(c[FMT]||c.items||[]);
 async function loadHome(){$('#chips').hidden=true;$('#toolbar').hidden=true;$('#out').innerHTML='<div class="state"><span class="spin"></span>오늘의 떡상 영상을 불러오고 있습니다</div>';
  try{if(DEMO)throw 0;const r=await fetch('data/feed.json',{cache:'no-cache'});if(!r.ok)throw 0;FEED=await r.json()}catch(e){FEED=demoFeed();FEED.demo=true}
  renderHome()}
+async function loadStats(){const el=$('#ostat');if(!el)return;const DB='https://tuzaworld-f5ebf-default-rtdb.asia-southeast1.firebasedatabase.app/tt/';
+ const g=async k=>{try{const r=await fetch(DB+k,{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};const n=o=>o?Object.keys(o).length:0;
+ const d0=Date.now()+9*3600e3,days=[...Array(7)].map((_,i)=>new Date(d0-i*864e5).toISOString().slice(0,10));
+ const [vs,tot,on,rf]=await Promise.all([Promise.all(days.map(d=>g('v/'+d+'.json?shallow=true'))),g('u.json?shallow=true'),g('o.json'),g('r/'+days[0]+'.json')]);
+ const now=Date.now(),live=on?Object.values(on).filter(x=>x&&x.t&&now-x.t<75000).length:0,cnt=vs.map(n),mx=Math.max(1,...cnt),src={};if(rf)for(const k in rf)src[k]=n(rf[k]);
+ const SN={naver:'네이버',google:'구글',daum:'다음',bing:'빙',youtube:'유튜브',social:'SNS·커뮤니티',ai:'AI 검색',direct:'직접 입력',other:'기타'};
+ el.innerHTML='<div class="oh"><b>방문 통계</b><small>운영자 모드에서만 보여요 · 운영자 방문은 세지 않아요</small><button class="pill" id="orf">새로고침</button></div><div class="og"><div><span>지금 접속</span><b>'+live+'</b></div><div><span>오늘</span><b>'+cnt[0]+'</b></div><div><span>어제</span><b>'+cnt[1]+'</b></div><div><span>7일 합계</span><b>'+cnt.reduce((a,b)=>a+b,0)+'</b></div><div><span>누적 방문자</span><b>'+n(tot)+'</b></div></div><div class="ob">'+days.slice().reverse().map((d,i)=>{const c=cnt[6-i];return '<i><s>'+c+'</s><u style="height:'+Math.max(3,Math.round(c/mx*100))+'%"></u><em>'+d.slice(5).replace('-','/')+'</em></i>'}).join('')+'</div><div class="osrc">오늘 들어온 곳: '+(Object.keys(src).length?Object.entries(src).sort((a,b)=>b[1]-a[1]).map(([k,v])=>(SN[k]||k)+' '+v+'명').join(' · '):'아직 없음')+'</div>';
+ $('#orf').onclick=()=>{el.innerHTML='불러오는 중';loadStats()}}
 function renderHome(){const cats=FEED.cats.filter(c=>LIST(c).length);if(HC!=='all'&&!cats.some(c=>c.id===HC))HC='all';
  const upd=new Date(FEED.updated),tot=cats.reduce((a,c)=>a+LIST(c).length,0);
  const tops=cats.map(c=>LIST(c)[0]).filter(Boolean).sort((a,b)=>b.perf-a.perf),FREE_ID=tops.length?tops[0].id:'';
@@ -281,7 +297,8 @@ function renderHome(){const cats=FEED.cats.filter(c=>LIST(c).length);if(HC!=='al
  h+='<div class="grid">'+free.map(v=>cardHome(v,false)).join('')+(locked.length?locked.map((v,i)=>cardLocked(v,i)).join(''):'')+'</div>';
  if(!OWNER&&(locked.length||rest>0))h+='<div class="lock"><div class="lki"><i>🔒</i></div><div><b>오늘 무료 공개는 1개뿐 · 나머지 '+(tot-1)+'개는 Pro 전용</b><span>Pro에서는 15개 분야 떡상 영상 전체, 구독자 1만 이하 작은 채널만 보기, 매일 아침 내 분야 알림을 쓸 수 있습니다.</span></div><a class="pill dark" href="/pro/">Pro로 전부 보기</a></div>';
  h+=DISC;h+='<div class="hint3"><a href="/channel/" class="hcard"><b>내 채널 무료 진단</b><span>평소 조회수, 업로드 주기, 최근 추세를 바로 확인</span></a><a href="/search/" class="hcard"><b>키워드로 직접 찾기</b><span>내 주제에서 터진 영상만 골라 보기</span></a><a href="/trending/" class="hcard"><b>지금 인기 동영상</b><span>한국·미국·일본 인기 차트</span></a></div>';
- $('#out').innerHTML=h;mosaic()}
+ if(OWNER)h='<div id="ostat" class="ostat">방문 통계 불러오는 중</div>'+h;
+ $('#out').innerHTML=h;mosaic();if(OWNER)loadStats()}
 document.addEventListener('click',e=>{const f=e.target.closest('.fmt button');if(f){FMT=f.dataset.f;store.set('tr_fmt',FMT);renderHome();return}
  const b=e.target.closest('.cats button');if(b){HC=b.dataset.c;store.set('tr_cat',HC);SMALL=false;renderHome();return}
  const l=e.target.closest('.card.lk');if(l){e.preventDefault();location.href='/pro/'}});
@@ -304,4 +321,12 @@ else if(VIEW==='library'){$('#chips').hidden=true;$('#a-save').hidden=true;$('#a
 <script>{const v=document.body.dataset.view;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===v)a.classList.add('on')});
 const f=document.getElementById('f-q');if(!['find','channels','channel'].includes(v))f.onsubmit=e=>{e.preventDefault();location.href='/search/?q='+encodeURIComponent(document.getElementById('q').value)};
 document.getElementById('menu').onclick=()=>{const b=document.body;if(innerWidth<=800)b.classList.toggle('open');else if(innerWidth<=1312)b.classList.toggle('full');else b.classList.toggle('mini')};
-document.addEventListener('click',e=>{if(document.body.classList.contains('open')&&!e.target.closest('.side,#menu'))document.body.classList.remove('open')})}</script></body></html>
+document.addEventListener('click',e=>{if(document.body.classList.contains('open')&&!e.target.closest('.side,#menu'))document.body.classList.remove('open')})}</script><script>(()=>{try{const DB='https://tuzaworld-f5ebf-default-rtdb.asia-southeast1.firebasedatabase.app/tt/';const L=localStorage;const own=L.getItem('own');if(own&&own.length>12)return;
+let u=L.getItem('tt_uid');if(!u){u='u'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);L.setItem('tt_uid',u)}
+const put=(k,v)=>fetch(DB+k+'.json',{method:'PUT',body:JSON.stringify(v),keepalive:true}).catch(()=>{});
+const day=new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+if(L.getItem('tt_vd')!==day){L.setItem('tt_vd',day);put('v/'+day+'/'+u,true)}
+if(!L.getItem('tt_u')){L.setItem('tt_u','1');put('u/'+u,true)}
+if(!sessionStorage.getItem('tt_rf')){sessionStorage.setItem('tt_rf','1');let h='';try{h=new URL(document.referrer).hostname}catch(e){}const us=new URLSearchParams(location.search).get('utm_source')||'';
+if(h!==location.hostname||us){const sr=/^(youtube|yt)/i.test(us)?'youtube':!h?'direct':/naver\./.test(h)?'naver':/(^|\.)google\./.test(h)?'google':/(daum\.net|kakao)/.test(h)?'daum':/bing\.com$/.test(h)?'bing':/(youtube\.com|youtu\.be)$/.test(h)?'youtube':/(chatgpt\.com|openai\.com|perplexity\.ai|claude\.ai|gemini\.google|copilot\.microsoft)/.test(h)?'ai':/(facebook|instagram|threads|x\.com|t\.co|twitter|dcinside|clien|tistory|blog|cafe)/.test(h)?'social':'other';put('r/'+day+'/'+sr+'/'+u,true)}}
+const on=()=>{if(document.visibilityState==='visible')put('o/'+u,{t:{'.sv':'timestamp'}})};on();setInterval(on,30000)}catch(e){}})()</script></body></html>

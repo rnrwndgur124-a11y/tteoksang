@@ -178,6 +178,14 @@ const LIST=c=>(c[FMT]||c.items||[]);
 async function loadHome(){$('#chips').hidden=true;$('#toolbar').hidden=true;$('#out').innerHTML='<div class="state"><span class="spin"></span>오늘의 떡상 영상을 불러오고 있습니다</div>';
  try{if(DEMO)throw 0;const r=await fetch('data/feed.json',{cache:'no-cache'});if(!r.ok)throw 0;FEED=await r.json()}catch(e){FEED=demoFeed();FEED.demo=true}
  renderHome()}
+async function loadStats(){const el=$('#ostat');if(!el)return;const DB='https://tuzaworld-f5ebf-default-rtdb.asia-southeast1.firebasedatabase.app/tt/';
+ const g=async k=>{try{const r=await fetch(DB+k,{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}};const n=o=>o?Object.keys(o).length:0;
+ const d0=Date.now()+9*3600e3,days=[...Array(7)].map((_,i)=>new Date(d0-i*864e5).toISOString().slice(0,10));
+ const [vs,tot,on,rf]=await Promise.all([Promise.all(days.map(d=>g('v/'+d+'.json?shallow=true'))),g('u.json?shallow=true'),g('o.json'),g('r/'+days[0]+'.json')]);
+ const now=Date.now(),live=on?Object.values(on).filter(x=>x&&x.t&&now-x.t<75000).length:0,cnt=vs.map(n),mx=Math.max(1,...cnt),src={};if(rf)for(const k in rf)src[k]=n(rf[k]);
+ const SN={naver:'네이버',google:'구글',daum:'다음',bing:'빙',youtube:'유튜브',social:'SNS·커뮤니티',ai:'AI 검색',direct:'직접 입력',other:'기타'};
+ el.innerHTML='<div class="oh"><b>방문 통계</b><small>운영자 모드에서만 보여요 · 운영자 방문은 세지 않아요</small><button class="pill" id="orf">새로고침</button></div><div class="og"><div><span>지금 접속</span><b>'+live+'</b></div><div><span>오늘</span><b>'+cnt[0]+'</b></div><div><span>어제</span><b>'+cnt[1]+'</b></div><div><span>7일 합계</span><b>'+cnt.reduce((a,b)=>a+b,0)+'</b></div><div><span>누적 방문자</span><b>'+n(tot)+'</b></div></div><div class="ob">'+days.slice().reverse().map((d,i)=>{const c=cnt[6-i];return '<i><s>'+c+'</s><u style="height:'+Math.max(3,Math.round(c/mx*100))+'%"></u><em>'+d.slice(5).replace('-','/')+'</em></i>'}).join('')+'</div><div class="osrc">오늘 들어온 곳: '+(Object.keys(src).length?Object.entries(src).sort((a,b)=>b[1]-a[1]).map(([k,v])=>(SN[k]||k)+' '+v+'명').join(' · '):'아직 없음')+'</div>';
+ $('#orf').onclick=()=>{el.innerHTML='불러오는 중';loadStats()}}
 function renderHome(){const cats=FEED.cats.filter(c=>LIST(c).length);if(HC!=='all'&&!cats.some(c=>c.id===HC))HC='all';
  const upd=new Date(FEED.updated),tot=cats.reduce((a,c)=>a+LIST(c).length,0);
  const tops=cats.map(c=>LIST(c)[0]).filter(Boolean).sort((a,b)=>b.perf-a.perf),FREE_ID=tops.length?tops[0].id:'';
@@ -194,7 +202,8 @@ function renderHome(){const cats=FEED.cats.filter(c=>LIST(c).length);if(HC!=='al
  h+='<div class="grid">'+free.map(v=>cardHome(v,false)).join('')+(locked.length?locked.map((v,i)=>cardLocked(v,i)).join(''):'')+'</div>';
  if(!OWNER&&(locked.length||rest>0))h+='<div class="lock"><div class="lki"><i>🔒</i></div><div><b>오늘 무료 공개는 1개뿐 · 나머지 '+(tot-1)+'개는 Pro 전용</b><span>Pro에서는 15개 분야 떡상 영상 전체, 구독자 1만 이하 작은 채널만 보기, 매일 아침 내 분야 알림을 쓸 수 있습니다.</span></div><a class="pill dark" href="/pro/">Pro로 전부 보기</a></div>';
  h+=DISC;h+='<div class="hint3"><a href="/channel/" class="hcard"><b>내 채널 무료 진단</b><span>평소 조회수, 업로드 주기, 최근 추세를 바로 확인</span></a><a href="/search/" class="hcard"><b>키워드로 직접 찾기</b><span>내 주제에서 터진 영상만 골라 보기</span></a><a href="/trending/" class="hcard"><b>지금 인기 동영상</b><span>한국·미국·일본 인기 차트</span></a></div>';
- $('#out').innerHTML=h;mosaic()}
+ if(OWNER)h='<div id="ostat" class="ostat">방문 통계 불러오는 중</div>'+h;
+ $('#out').innerHTML=h;mosaic();if(OWNER)loadStats()}
 document.addEventListener('click',e=>{const f=e.target.closest('.fmt button');if(f){FMT=f.dataset.f;store.set('tr_fmt',FMT);renderHome();return}
  const b=e.target.closest('.cats button');if(b){HC=b.dataset.c;store.set('tr_cat',HC);SMALL=false;renderHome();return}
  const l=e.target.closest('.card.lk');if(l){e.preventDefault();location.href='/pro/'}});
