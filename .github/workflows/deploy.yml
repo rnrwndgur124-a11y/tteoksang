@@ -45,7 +45,7 @@ jobs:
           if [ -z "$YT_KEY" ]; then export YT_KEY="$(grep -o "KEY='AIza[^']*'" index.html | head -1 | cut -d"'" -f2)"; fi
           curl -fsS https://tteoksang.com/data/hot.json -o data/hot.prev.json || true
           # 푸시로 배포할 때는 지금 있는 목록을 그대로 쓴다(매시간 예약 실행에서만 새로 받음)
-          if [ "${{ github.event_name }}" = "push" ] && [ -s data/hot.prev.json ]; then cp data/hot.prev.json data/hot.json
+          if [ "${{ github.event_name }}" = "push" ] && grep -q '"regions"' data/hot.prev.json 2>/dev/null; then cp data/hot.prev.json data/hot.json
           else python _src/hot.py || { [ -s data/hot.prev.json ] && cp data/hot.prev.json data/hot.json; } || true; fi
           rm -f data/hot.prev.json
       - name: 배포본 묶기
