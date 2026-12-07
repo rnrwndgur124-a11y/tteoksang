@@ -18,7 +18,7 @@ a{color:inherit;text-decoration:none}
 .sf{flex:1;display:flex;justify-content:center;max-width:732px;margin:0 auto}.sf form{display:flex;width:100%;height:40px}
 .sf input{flex:1;border:1px solid var(--line);border-right:0;border-radius:40px 0 0 40px;padding:0 4px 0 16px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);outline:0}.sf input:focus{border-color:var(--link);box-shadow:inset 0 1px 2px rgba(0,0,0,.1)}
 .sf button{width:64px;border:1px solid var(--line);background:var(--chip);border-radius:0 40px 40px 0;cursor:pointer;color:var(--ink);display:flex;align-items:center;justify-content:center}.sf button:hover{background:var(--chiph)}.sf svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8}
-.beta{flex:none;font-size:13px;font-weight:600;color:#fff;background:var(--pri);border:1px solid var(--pri);border-radius:18px;padding:7px 14px}
+.beta{flex:none;font-size:13px;font-weight:600;color:#fff;background:var(--pri);border:1px solid var(--pri);border-radius:18px;padding:7px 14px}.beta.own{background:#f1f1f1;color:#0f0f0f;cursor:pointer}
 .side{position:fixed;top:56px;left:0;bottom:0;width:240px;padding:12px;overflow-y:auto;background:var(--bg);z-index:30}
 .side a{display:flex;align-items:center;gap:24px;height:40px;padding:0 12px;border-radius:10px;font-size:14px;color:var(--ink)}.side a:hover{background:var(--chip)}.side a.on{background:var(--chip);font-weight:600}.side a.on svg{color:var(--pri)}
 .side svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}.side a.on svg{fill:currentColor}.side hr{border:0;border-top:1px solid var(--line);margin:12px 0}.side .sh{font-size:16px;font-weight:600;padding:6px 12px}
