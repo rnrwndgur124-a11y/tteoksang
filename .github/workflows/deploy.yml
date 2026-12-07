@@ -3,7 +3,8 @@ name: 사이트 배포 + 오늘의 떡상 수집
 # (YouTube API 데이터를 저장소 기록에 쌓아 두지 않기 위해: 최신 목록 1개만 배포본에 존재)
 on:
   schedule:
-    - cron: '7 21 * * *'   # 매일 한국 시간 06:07
+    - cron: '7 21 * * *'   # 매일 한국 시간 06:07 (오늘의 떡상)
+    - cron: '17 * * * *'   # 매시간 17분 (지금 뜨는 영상)
   workflow_dispatch:
   push:
     branches: [main]
@@ -30,11 +31,23 @@ jobs:
         run: |
           mkdir -p data
           if [ -z "$YT_KEY" ]; then export YT_KEY="$(grep -o "KEY='AIza[^']*'" index.html | head -1 | cut -d"'" -f2)"; fi
-          # 푸시로 배포할 때는 오늘 이미 받은 목록이 있으면 다시 받지 않는다(한도 절약)
-          if [ "${{ github.event_name }}" = "push" ] && curl -fsS https://tteoksang.com/data/feed.json -o data/feed.json; then
+          # 매일 아침 예약 실행·수동 실행일 때만 새로 받고, 그 밖에는 하루 안에 받은 목록을 다시 쓴다(한도 절약)
+          daily=0
+          if [ "${{ github.event.schedule }}" = "7 21 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then daily=1; fi
+          if [ "$daily" = "0" ] && curl -fsS https://tteoksang.com/data/feed.json -o data/feed.json; then
             python3 -c "import json,datetime as d;u=json.load(open('data/feed.json'))['updated'][:10];t=(d.datetime.utcnow()+d.timedelta(hours=9)).date().isoformat();exit(0 if u>=str(d.date.fromisoformat(t)-d.timedelta(days=1)) else 1)" && { echo "기존 목록 재사용"; exit 0; }
           fi
           python _src/collect.py || curl -fsS https://tteoksang.com/data/feed.json -o data/feed.json
+      - name: 지금 뜨는 영상 수집
+        env:
+          YT_KEY: ${{ secrets.YT_KEY }}
+        run: |
+          if [ -z "$YT_KEY" ]; then export YT_KEY="$(grep -o "KEY='AIza[^']*'" index.html | head -1 | cut -d"'" -f2)"; fi
+          curl -fsS https://tteoksang.com/data/hot.json -o data/hot.prev.json || true
+          # 푸시로 배포할 때는 지금 있는 목록을 그대로 쓴다(매시간 예약 실행에서만 새로 받음)
+          if [ "${{ github.event_name }}" = "push" ] && [ -s data/hot.prev.json ]; then cp data/hot.prev.json data/hot.json
+          else python _src/hot.py || { [ -s data/hot.prev.json ] && cp data/hot.prev.json data/hot.json; } || true; fi
+          rm -f data/hot.prev.json
       - name: 배포본 묶기
         run: |
           mkdir _site
