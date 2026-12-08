@@ -76,7 +76,7 @@ const mult=x=>{if(!isFinite(x)||x<=0)return '<span class="mx none">-</span>';con
 /* 상세 보기 */
 const DV=new Map();
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(_){return false}}}
-async function shareV(v){const url=vurl(v),pf=v.perf>0?' (구독자 대비 '+(v.perf>=10?Math.round(v.perf):v.perf.toFixed(1))+'배)':'',text=v.title+' — '+v.ch+pf+' · 떡상 레이더에서 찾음';if(navigator.share){try{await navigator.share({title:v.title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}const ok=await copyText(text+'\n'+url);toast(ok?'공유할 내용을 복사했습니다. 카톡이나 메모에 붙여 넣으세요':'복사하지 못했습니다')}
+async function shareV(v){const url=vurl(v),pf=v.perf>0?' (구독자 대비 '+(v.perf>=10?Math.round(v.perf):v.perf.toFixed(1))+'배)':'',text=v.title+' — '+v.ch+pf+' · 떡상 레이더(tteoksang.com)에서 찾음';if(navigator.share){try{await navigator.share({title:v.title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}const ok=await copyText(text+'\n'+url);toast(ok?'공유할 내용을 복사했습니다. 카톡이나 메모에 붙여 넣으세요':'복사하지 못했습니다')}
 function showDetail(id){const v=DV.get(id);if(!v)return false;
  const d=Math.max(age(v.at),1/24),hrs=d*24,big=(v.thumb||'').replace('mqdefault','hqdefault');
  const st=(l,x)=>'<div><span>'+l+'</span><b>'+x+'</b></div>';
