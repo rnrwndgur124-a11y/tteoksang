@@ -1,7 +1,7 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>채널 분석 | 떡상 레이더</title><meta name="description" content="유튜브 채널의 최근 동영상 200개를 평소 조회수와 비교해 채널 대비 성과, 업로드 주기, 최근 추세를 분석합니다."><link rel="canonical" href="https://tteoksang.com/channel/">
 <meta property="og:type" content="website"><meta property="og:title" content="채널 분석 | 떡상 레이더"><meta property="og:description" content="유튜브 채널의 최근 동영상 200개를 평소 조회수와 비교해 채널 대비 성과, 업로드 주기, 최근 추세를 분석합니다."><meta property="og:url" content="https://tteoksang.com/channel/"><meta property="og:site_name" content="떡상 레이더"><meta property="og:image" content="https://tteoksang.com/icons/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://tteoksang.com/icons/og.jpg">
-<meta name="naver-site-verification" content="434cbbf3b2f42a342dcf0327e07fa67908d1ddbf"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f0f0f"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="떡상알림기"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap">
+<meta name="naver-site-verification" content="434cbbf3b2f42a342dcf0327e07fa67908d1ddbf"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0f0f0f"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="떡상알림기"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="preconnect" href="https://i.ytimg.com"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0f0f0f;--ink:#f1f1f1;--sub:#aaaaaa;--mut:#717171;--line:#303030;--chip:#272727;--chiph:#3f3f3f;--hov:#1a1a1a;--self:#2a1215;--link:#ff4e45;--red:#ff0033;--pri:#ff0033;--prih:#d9002b}
 [hidden]{display:none!important}*{box-sizing:border-box;min-width:0}
@@ -273,7 +273,7 @@ document.addEventListener('click',e=>{
  const cmb=e.target.closest('[data-cm]');if(cmb){loadCm(cmb.dataset.cm);e.stopPropagation();return}
  if(e.target.closest('.dx')||e.target.id==='dlg'){closeDetail();e.stopPropagation();return}
  const sv=e.target.closest('[data-sv]');if(sv){const id=sv.dataset.sv;if(!isSaved(id)){saved.unshift(id);store.set('tr_saved',saved);vsnapSave([DV.get(id)])}sv.textContent='보관함에 있음';toast('보관함에 담았습니다');e.stopPropagation()}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();else if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const q=$('#q');if(q){e.preventDefault();q.focus();q.select()}}});
 
 /* 추천 키워드: 결과 영상 제목·태그에서 자주 나온 말 (떡상 레이더 분석) */
 const STOP=new Set('영상 진짜 이렇게 하는 하기 그리고 너무 정말 오늘 이번 우리 내가 제가 그냥 모든 가장 바로 지금 하나 무조건 결국 대한 위한 이거 그거 있는 없는 같은 다른 이제 했다 합니다 해서 하면 shorts short 쇼츠 youtube 유튜브 그래서 계속 많음 많이 근데 진심 이런 저런 그런 이건 저는 나도 그럼 the and for with you ep vlog 브이로그 feat ft'.split(' '));
@@ -295,7 +295,7 @@ function snapSave(m){const S=store.get('tr_snap',{}),today=new Date(Date.now()+9
  for(const id in S){S[id]=(S[id]||[]).filter(x=>new Date(x.d).getTime()>=lim);if(!S[id].length||!isWatched(id))delete S[id]}
  for(const id in m){const a=S[id]||[];if(!a.length||a[a.length-1].d!==today)a.push({d:today,s:m[id].subs,v:m[id].views,n:m[id].vids});else a[a.length-1]={d:today,s:m[id].subs,v:m[id].views,n:m[id].vids};S[id]=a}
  store.set('tr_snap',S);return S}
-async function loadWatch(){if(!WATCH.length){state('<b>관심 채널을 등록해 보세요.</b><br>경쟁 채널이나 따라가고 싶은 채널을 위 검색창에 넣어 분석한 뒤 [☆ 관심 채널 등록]을 누르면, 여기서 새 영상과 구독자 변화를 한눈에 볼 수 있습니다. (무료 '+WLIM+'개)','info');return}
+async function loadWatch(){if(!WATCH.length){state('<b>관심 채널을 등록해 보세요.</b><br>경쟁 채널이나 따라가고 싶은 채널의 주소(@핸들)나 그 채널 영상 링크를 위 검색창에 붙여 넣어 분석한 뒤 [☆ 관심 채널 등록]을 누르면, 여기서 새 영상과 구독자 변화를 한눈에 볼 수 있습니다. (무료 '+WLIM+'개)','info');return}
  state('관심 채널 소식을 불러오고 있습니다');
  try{if(DEMO)throw new Error('예시 모드에서는 관심 채널을 불러올 수 없습니다.');
   const j=await api('channels',{part:'snippet,statistics,contentDetails',id:WATCH.map(w=>w.id).join(',')});const m={},up={};

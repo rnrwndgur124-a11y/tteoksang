@@ -109,7 +109,7 @@ document.addEventListener('click',e=>{
  const cmb=e.target.closest('[data-cm]');if(cmb){loadCm(cmb.dataset.cm);e.stopPropagation();return}
  if(e.target.closest('.dx')||e.target.id==='dlg'){closeDetail();e.stopPropagation();return}
  const sv=e.target.closest('[data-sv]');if(sv){const id=sv.dataset.sv;if(!isSaved(id)){saved.unshift(id);store.set('tr_saved',saved);vsnapSave([DV.get(id)])}sv.textContent='보관함에 있음';toast('보관함에 담았습니다');e.stopPropagation()}},true);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail();else if(e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'')){const q=$('#q');if(q){e.preventDefault();q.focus();q.select()}}});
 
 /* 추천 키워드: 결과 영상 제목·태그에서 자주 나온 말 (떡상 레이더 분석) */
 const STOP=new Set('영상 진짜 이렇게 하는 하기 그리고 너무 정말 오늘 이번 우리 내가 제가 그냥 모든 가장 바로 지금 하나 무조건 결국 대한 위한 이거 그거 있는 없는 같은 다른 이제 했다 합니다 해서 하면 shorts short 쇼츠 youtube 유튜브 그래서 계속 많음 많이 근데 진심 이런 저런 그런 이건 저는 나도 그럼 the and for with you ep vlog 브이로그 feat ft'.split(' '));
@@ -131,7 +131,7 @@ function snapSave(m){const S=store.get('tr_snap',{}),today=new Date(Date.now()+9
  for(const id in S){S[id]=(S[id]||[]).filter(x=>new Date(x.d).getTime()>=lim);if(!S[id].length||!isWatched(id))delete S[id]}
  for(const id in m){const a=S[id]||[];if(!a.length||a[a.length-1].d!==today)a.push({d:today,s:m[id].subs,v:m[id].views,n:m[id].vids});else a[a.length-1]={d:today,s:m[id].subs,v:m[id].views,n:m[id].vids};S[id]=a}
  store.set('tr_snap',S);return S}
-async function loadWatch(){if(!WATCH.length){state('<b>관심 채널을 등록해 보세요.</b><br>경쟁 채널이나 따라가고 싶은 채널을 위 검색창에 넣어 분석한 뒤 [☆ 관심 채널 등록]을 누르면, 여기서 새 영상과 구독자 변화를 한눈에 볼 수 있습니다. (무료 '+WLIM+'개)','info');return}
+async function loadWatch(){if(!WATCH.length){state('<b>관심 채널을 등록해 보세요.</b><br>경쟁 채널이나 따라가고 싶은 채널의 주소(@핸들)나 그 채널 영상 링크를 위 검색창에 붙여 넣어 분석한 뒤 [☆ 관심 채널 등록]을 누르면, 여기서 새 영상과 구독자 변화를 한눈에 볼 수 있습니다. (무료 '+WLIM+'개)','info');return}
  state('관심 채널 소식을 불러오고 있습니다');
  try{if(DEMO)throw new Error('예시 모드에서는 관심 채널을 불러올 수 없습니다.');
   const j=await api('channels',{part:'snippet,statistics,contentDetails',id:WATCH.map(w=>w.id).join(',')});const m={},up={};
