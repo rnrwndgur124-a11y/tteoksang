@@ -173,3 +173,9 @@ if PFX:
             open(p, 'w').write(t)
 open(OUT + '/404.html', 'w').write('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=/"><a href="/">떡상 레이더로</a>')
 print('built', DOM, 'key' if not K.startswith('__') else 'nokey')
+
+# ---- 안드로이드 앱(떡상 알림기, 구글 플레이) 연결: 앱 안에서 주소창 없이 열리게 하는 Digital Asset Links
+# 업로드 키 지문 + (플레이 콘솔 앱 서명 키 지문은 콘솔에서 확인 후 여기에 추가)
+APP_FPS = ["CD:5E:6D:00:2E:EE:35:95:16:9E:C4:4E:D6:25:72:10:2E:8A:8D:75:D0:9F:78:35:03:67:57:AF:74:B0:5A:08"]
+os.makedirs(OUT + '/.well-known', exist_ok=True)
+open(OUT + '/.well-known/assetlinks.json', 'w').write(json.dumps([{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "kr.tteoksang.alarm", "sha256_cert_fingerprints": APP_FPS}}], indent=2))

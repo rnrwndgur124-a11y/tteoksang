@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "kr.tteoksang.alarm",
+      "sha256_cert_fingerprints": [
+        "CD:5E:6D:00:2E:EE:35:95:16:9E:C4:4E:D6:25:72:10:2E:8A:8D:75:D0:9F:78:35:03:67:57:AF:74:B0:5A:08"
+      ]
+    }
+  }
+]

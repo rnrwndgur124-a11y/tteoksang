@@ -51,7 +51,7 @@ jobs:
       - name: 배포본 묶기
         run: |
           mkdir _site
-          tar --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./_src -cf - . | tar -xf - -C _site
+          tar --exclude=./_site --exclude=./.git --exclude=./.github --exclude=./_src --exclude=./app -cf - . | tar -xf - -C _site
           ls _site
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
