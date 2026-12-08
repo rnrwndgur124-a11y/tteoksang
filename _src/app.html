@@ -342,28 +342,68 @@ function flame(c){return '<svg class="fl '+(c||'')+'" viewBox="0 0 64 80" aria-h
 function embers(n){let s='';for(let i=0;i<n;i++){const r=(i*37%100),d=(1.6+(i*13%20)/10).toFixed(1);s+='<i class="em" style="left:'+r+'%;--dx:'+((i%2?1:-1)*(10+i*7%30))+'px;animation-duration:'+d+'s;animation-delay:'+((i*0.37)%2.4).toFixed(2)+'s"></i>'}return s}
 const agoH=d=>{const h=(Date.now()-new Date(d))/36e5;return h<1?Math.max(1,Math.round(h*60))+'분 전':h<24?Math.floor(h)+'시간 전':Math.floor(h/24)+'일 전'};
 const heat=x=>x>=100000?3:x>=10000?2:1,fls=x=>'<span class="fls">'+Array.from({length:heat(x)},()=>flame('sm')).join('')+'</span>',hbar=n=>'<span class="bar" style="width:'+n+'em"></span>';
-const TOPICS=[['ai','AI·테크',/AI|인공지능|챗\s?GPT|GPT|클로드|제미나이|코딩|개발자|프로그래밍/i,['과학기술']],
-['tech','IT·전자기기',/아이폰|갤럭시|노트북|맥북|언박싱|태블릿|아이패드|이어폰|스마트폰|폰\s?리뷰|컴퓨터|그래픽카드/i,[]],
-['money','부업·재테크',/부업|재테크|월급|투자|주식|코인|비트코인|수익|돈\s?버는|창업|사업|매출|자영업/i,[]],
-['econ','경제·부동산',/경제|부동산|아파트|금리|환율|집값|청약|세금|연금|물가/i,[]],
-['news','뉴스·시사',/뉴스|속보|사건|사고|정치|대통령|국회|이슈|단독|논란|재판|검찰/i,['뉴스·정치']],
-['game','게임',/게임|롤|LOL|리그\s?오브|메이플|배그|발로란트|마크|마인크래프트|피파|FC\s?온라인|롤토체스|스타크래프트|공략|닌텐도|스팀/i,['게임']],
-['anime','애니·만화',/애니|만화|웹툰|원피스|나루토|귀멸|주술|포켓몬|유희왕|짱구|코난|드래곤볼/i,[]],
-['movie','영화·드라마',/영화|드라마|넷플릭스|결말|시즌|배우|예고편|명장면|줄거리/i,[]],
-['ent','예능·코미디',/예능|웃긴|코미디|몰카|레전드|개그|런닝맨|무한도전|놀면|유퀴즈|토크|상황극|ㅋㅋ/i,['코미디','엔터테인먼트']],
-['kpop','K팝·아이돌',/아이돌|케이팝|K-?POP|직캠|컴백|뮤비|M\/?V|뮤직비디오|BTS|방탄|블랙핑크|뉴진스|에스파|아이브|세븐틴|르세라핌|스키즈|트와이스/i,[]],
-['music','음악·커버',/노래|커버|cover|플레이리스트|playlist|버스킹|가사|피아노|기타\s?연주|트로트|발라드/i,['음악']],
-['food','먹방·요리',/먹방|요리|레시피|맛집|mukbang|ASMR|라면|치킨|디저트|빵|식당|편의점/i,[]],
-['vlog','브이로그·일상',/브이로그|vlog|일상|하루|자취|퇴근|출근|룸투어/i,['인물·블로그']],
-['beauty','뷰티·패션',/메이크업|화장|뷰티|패션|코디|룩북|스킨케어|헤어|네일|올리브영/i,['노하우·스타일']],
-['edu','교육·자기계발',/공부|강의|영어|자기계발|책\s?추천|독서|수능|시험|합격|자격증|습관/i,['교육']],
-['fit','운동·건강',/운동|다이어트|헬스|홈트|건강|필라테스|러닝|근육|스트레칭|병원|의사/i,[]],
-['sports','스포츠',/축구|야구|농구|배구|골프|UFC|격투|복싱|손흥민|이강인|김민재|오타니|김연경|하이라이트|프리미어리그|KBO|올림픽/i,['스포츠']],
-['pet','반려동물',/강아지|고양이|댕댕|냥이|반려|동물|햄스터|앵무새/i,['동물']],
-['travel','여행',/여행|해외|호텔|캠핑|비행기|공항|투어|맛집\s?투어/i,['여행']],
-['car','자동차',/자동차|차량|시승|중고차|테슬라|현대차|기아|제네시스|SUV|전기차|운전/i,['자동차']],
-['kids','키즈·육아',/육아|아기|아이랑|키즈|유치원|초등학생|엄마|아빠|신생아|임신/i,[]],
-['life','생활·꿀팁',/꿀팁|살림|청소|정리|인테리어|다이소|생활|방법|하는\s?법/i,[]]];
+const TOPICS=[['ai','AI·인공지능',/AI|인공지능|챗\s?GPT|GPT|클로드|제미나이|딥시크|에이전트|자동화/i,[]],
+['dev','코딩·개발',/코딩|개발자|프로그래밍|파이썬|앱\s?만들|웹사이트|노코드|바이브\s?코딩/i,[]],
+['tech','IT·전자기기',/아이폰|갤럭시|노트북|맥북|언박싱|태블릿|아이패드|이어폰|스마트폰|컴퓨터|그래픽카드|PC|애플|삼성전자/i,['과학기술']],
+['stock','주식·코인',/주식|코인|비트코인|이더리움|ETF|나스닥|테슬라\s?주가|증시|배당|미장|국장/i,[]],
+['money','부업·창업',/부업|재테크|월급|수익|돈\s?버는|창업|사업|매출|자영업|스마트스토어|쿠팡|N잡|월\s?\d+만/i,[]],
+['estate','부동산',/부동산|아파트|집값|청약|전세|월세|분양|재건축|임장/i,[]],
+['econ','경제',/경제|금리|환율|물가|연금|세금|국민연금|대출|은행|관세/i,[]],
+['news','뉴스·시사',/뉴스|속보|사건|정치|대통령|국회|이슈|단독|논란|재판|검찰|경찰|선거/i,['뉴스·정치']],
+['crime','사건사고·미스터리',/사건|사고|살인|실종|범죄|미스터리|미제|그것이\s?알고|공포|괴담|소름/i,[]],
+['history','역사·지식',/역사|조선|고려|전쟁|세계사|한국사|지식|상식|과학|우주|지구|원리|이유/i,[]],
+['self','자기계발·동기부여',/자기계발|동기부여|성공|습관|마인드|부자|명언|인생|멘탈|루틴/i,[]],
+['psy','심리·인간관계',/심리|인간관계|연애|이별|썸|결혼|부부|MBTI|성격|친구/i,[]],
+['story','썰·사연',/썰|사연|실화|레전드\s?썰|참교육|사이다|막장|인생\s?이야기/i,[]],
+['game','게임',/게임|롤|LOL|리그\s?오브|메이플|배그|발로란트|마크|마인크래프트|피파|FC\s?온라인|롤토체스|스타크래프트|공략|닌텐도|스팀|로블록스|포켓몬\s?게임/i,['게임']],
+['esports','e스포츠·스트리머',/페이커|T1|LCK|e스포츠|이스포츠|롤드컵|스트리머|치지직|숲|아프리카|방송\s?하이라이트|침착맨|풍월량/i,[]],
+['anime','애니·만화',/애니|만화|원피스|나루토|귀멸|주술|포켓몬|유희왕|짱구|코난|드래곤볼|지브리|건담/i,[]],
+['webtoon','웹툰·웹소설',/웹툰|웹소설|회귀|환생|헌터|레벨업/i,[]],
+['movie','영화',/영화|결말|명장면|줄거리|예고편|개봉|극장|마블|영화\s?리뷰/i,[]],
+['drama','드라마·OTT',/드라마|넷플릭스|티빙|쿠팡플레이|디즈니\+|시즌|회차|배우|정주행/i,[]],
+['ent','예능·코미디',/예능|웃긴|코미디|몰카|개그|런닝맨|무한도전|놀면|유퀴즈|토크|상황극|ㅋㅋ|웃음/i,['코미디','엔터테인먼트']],
+['celeb','연예·이슈',/연예인|아이돌\s?열애|결혼\s?발표|배우\s?근황|근황|스캔들|열애|은퇴|복귀/i,[]],
+['kpop','K팝·아이돌',/아이돌|케이팝|K-?POP|직캠|컴백|뮤비|M\/?V|뮤직비디오|BTS|방탄|블랙핑크|뉴진스|에스파|아이브|세븐틴|르세라핌|스키즈|트와이스|엔하이픈/i,[]],
+['music','음악·노래',/노래|플레이리스트|playlist|버스킹|가사|발라드|힙합|랩|밴드|OST|피아노|기타\s?연주/i,['음악']],
+['cover','커버·노래방',/커버|cover|노래방|부르기|원곡/i,[]],
+['trot','트로트',/트로트|미스터트롯|미스트롯|임영웅|송가인|이찬원/i,[]],
+['dance','댄스·챌린지',/댄스|춤|안무|챌린지|challenge|틱톡/i,[]],
+['mukbang','먹방',/먹방|mukbang|대식가|먹어\s?봤|리뷰\s?먹/i,[]],
+['cook','요리·레시피',/요리|레시피|반찬|만들기\s?쉬운|에어프라이어|밥상|집밥|베이킹|빵\s?만들/i,[]],
+['eat','맛집·편의점',/맛집|식당|편의점|신메뉴|카페|디저트|빵집|오마카세|뷔페/i,[]],
+['asmr','ASMR',/ASMR/i,[]],
+['vlog','브이로그·일상',/브이로그|vlog|일상|하루|퇴근|출근|룸투어|주말/i,['인물·블로그']],
+['solo','자취·1인가구',/자취|1인\s?가구|혼자\s?사는|원룸|독립/i,[]],
+['work','직장·취업',/직장|회사원|직장인|취업|면접|퇴사|이직|공무원|연봉|알바/i,[]],
+['study','공부·입시',/공부|수능|입시|시험|합격|대학|내신|자격증|토익|스터디/i,['교육']],
+['lang','영어·외국어',/영어|일본어|중국어|회화|단어|발음|외국어/i,[]],
+['book','책·독서',/책\s?추천|독서|책\s?리뷰|베스트셀러|북튜버/i,[]],
+['beauty','뷰티·메이크업',/메이크업|화장|뷰티|스킨케어|올리브영|파운데이션|립|향수/i,['노하우·스타일']],
+['fashion','패션·코디',/패션|코디|룩북|옷|하울|신발|가방|명품|무신사|유니클로/i,[]],
+['hair','헤어·네일',/헤어|머리\s?스타일|펌|염색|네일|미용실|이발/i,[]],
+['diet','다이어트',/다이어트|살\s?빼|체중|감량|식단|칼로리/i,[]],
+['fit','운동·헬스',/운동|헬스|홈트|필라테스|러닝|근육|스트레칭|요가|크로스핏|맨몸/i,[]],
+['health','건강·의학',/건강|병원|의사|약사|질병|암|당뇨|혈압|증상|치료|한의사|영양제/i,[]],
+['soccer','축구',/축구|손흥민|이강인|김민재|프리미어리그|EPL|챔스|월드컵|K리그|메시|호날두/i,[]],
+['baseball','야구',/야구|KBO|오타니|MLB|홈런|투수|타자|김하성|이정후/i,[]],
+['sports','스포츠 기타',/농구|배구|골프|UFC|격투|복싱|테니스|당구|올림픽|김연경|피겨|수영|마라톤|하이라이트/i,['스포츠']],
+['dog','강아지',/강아지|댕댕|반려견|멍멍|푸들|리트리버|진돗개/i,[]],
+['cat','고양이',/고양이|냥이|반려묘|집사|냥냥/i,[]],
+['animal','동물·자연',/동물|야생|햄스터|앵무새|물고기|곤충|파충류|동물원|아쿠아리움/i,['동물']],
+['travel','여행',/여행|해외|호텔|비행기|공항|투어|일본\s?여행|오사카|도쿄|제주|유럽|태국|베트남/i,['여행']],
+['camping','캠핑·낚시·등산',/캠핑|차박|낚시|등산|백패킹|글램핑|산행/i,[]],
+['car','자동차',/자동차|차량|시승|중고차|테슬라|현대차|기아|제네시스|SUV|전기차|운전|블랙박스/i,['자동차']],
+['bike','오토바이·자전거',/오토바이|바이크|스쿠터|자전거|라이딩/i,[]],
+['kids','키즈',/키즈|유치원|장난감|뽀로로|핑크퐁|어린이|동요|초등학생/i,[]],
+['parent','육아·임신',/육아|아기|신생아|임신|출산|돌잔치|엄마|아빠|훈육/i,[]],
+['home','인테리어·살림',/인테리어|살림|청소|정리|수납|집꾸미기|이사|가전|다이소/i,[]],
+['tips','생활꿀팁',/꿀팁|팁|하는\s?법|방법|알아두면|모르면\s?손해|필수/i,[]],
+['diy','DIY·만들기',/DIY|만들기|공예|리폼|그림|그리기|미술|드로잉/i,[]],
+['review','리뷰·추천',/리뷰|추천|비교|후기|내돈내산|가성비|순위|TOP/i,[]],
+['overseas','해외반응·외국인',/해외\s?반응|외국인|해외에서|한국\s?방문|한국에\s?온/i,[]],
+['military','밀리터리',/군대|군인|밀리터리|전투기|탱크|무기|해병|특수부대|예비군/i,[]],
+['religion','운세·종교',/운세|타로|사주|띠별|풍수|명리|교회|성경|불교|스님|목사/i,[]],
+['senior','시니어·노후',/노후|은퇴|시니어|부모님|어르신|60대|70대|요양/i,[]]];
 function topicsOf(v){const t=(v.title||'')+' '+(v.ch||'');const r=TOPICS.filter(x=>x[2].test(t)||x[3].includes(v.cat)).map(x=>x[0]);return r.length?r:['etc']}
 let HFM=store.get('tr_hfm','all');
 let HOTD=null,HF=store.get('tr_hf','all'),HR=store.get('tr_hr','KR');const RG=[['KR','🇰🇷','한국'],['US','🇺🇸','미국'],['JP','🇯🇵','일본']];
@@ -378,7 +418,7 @@ function hotRow(v){return '<div class="hr'+(v.rk<=3?' top':'')+'"><div class="rk
 function hotLock(v){return '<div class="hr lk'+(v.rk<=3?' top':'')+'"><div class="rk"><b>'+v.rk+'</b>'+hotMv(v)+'</div><a class="th" href="/pro/"><canvas class="mz" data-seed="'+(v.rk+3)+'" width="16" height="9"></canvas><span class="lkb">플러스</span></a><a class="hi" href="/pro/"><span class="t">'+hbar(11)+hbar(7)+'</span><span class="chn">'+hbar(6)+'</span></a><div class="hv">'+fls(v.vph)+'<b>+'+kfmt(v.vph)+'</b><small>'+(v.est?'시간당 (게시 후 평균)':'지난 1시간 조회수')+'</small></div></div>'}
 function renderRising(){if(!HOTD.regions[HR])HR='KR';const all=(HOTD.regions[HR]||{}).items||[],RN=(RG.find(x=>x[0]===HR)||RG[0])[2];all.forEach((v,i)=>{v.rk=i+1;if(v.score==null){v.perf=v.subs?v.views/Math.max(v.subs,100):0;v.contrib=v.chAvg?v.views/v.chAvg:0;v.daily=v.views/age(v.at);v.score=tscore(v)}DV.set(v.id,v)});
  const isSm=v=>v.subs>0&&v.subs<=100000,isSh=v=>(v.sec||0)<=180;const base=HFM==='long'?all.filter(v=>!isSh(v)):HFM==='short'?all.filter(isSh):all;
- base.forEach(v=>{if(!v._tp)v._tp=topicsOf(v)});const cc={};base.forEach(v=>v._tp.forEach(t=>cc[t]=(cc[t]||0)+1));const cats=TOPICS.filter(t=>cc[t[0]]>=2).sort((a,b)=>cc[b[0]]-cc[a[0]]);
+ base.forEach(v=>{if(!v._tp)v._tp=topicsOf(v)});const cc={};base.forEach(v=>v._tp.forEach(t=>cc[t]=(cc[t]||0)+1));const cats=TOPICS.filter(t=>cc[t[0]]>=1).sort((a,b)=>cc[b[0]]-cc[a[0]]);
  if(HF!=='all'&&HF!=='small'&&!cats.some(t=>t[0]===HF))HF='all';
  const list=HF==='all'?base:HF==='small'?base.filter(isSm):base.filter(v=>v._tp.includes(HF)),FREE=base.length?base[0].id:'';
  const mins=Math.max(1,Math.round((Date.now()-new Date(HOTD.updated))/6e4));
@@ -425,19 +465,22 @@ async function loadStats(){const el=$('#ostat');if(!el)return;const DB='https://
  $('#orf').onclick=()=>{el.innerHTML='불러오는 중';loadStats()}}
 const TSTOP=new Set('영상 진짜 정말 이유 방법 하는 있는 그리고 이렇게 우리 오늘 처음 모든 가장 그냥 너무 이제 다시 지금 이거 그거 저는 제가 내가 나는 이건 하면 해서 했다 했던 합니다 입니다 하기 위한 대한 같은 없는 없이 있다 됩니다 된다 되는 하나 결국 무조건 ft feat the and of to in shorts 쇼츠 vlog 브이로그 ep 편 화 1편 2편'.split(' '));
 function trendWords(items){const df=new Map();items.forEach(v=>{const seen=new Set();(v.title||'').replace(/[\[\](){}<>"'“”‘’!?.,:;|#~…·\-_/\\]+/g,' ').split(/\s+/).forEach(w=>{w=w.replace(/(은|는|이|가|을|를|의|에|에서|으로|로|와|과|도|만|까지|부터|한테|에게)$/,'');if(w.length<2||!/[가-힣a-zA-Z]/.test(w)||/^\d+(편|화|부|탄|위|가지|분|초|시간|일|년|월|개|명|원|만|억|kg|cm|살|세|번|회|장|위권|박|주|층)?$/i.test(w)||TSTOP.has(w.toLowerCase())||seen.has(w))return;seen.add(w);df.set(w,(df.get(w)||0)+1)})});return [...df].filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,12)}
-function renderHome(){const cats=FEED.cats.filter(c=>LIST(c).length);cats.forEach(c=>LIST(c).forEach(v=>{if(v.score==null){v.daily=v.views/age(v.at);v.score=tscore(v)}DV.set(v.id,v)}));if(HC!=='all'&&!cats.some(c=>c.id===HC))HC='all';
+function renderHome(){const cats=FEED.cats.filter(c=>LIST(c).length);cats.forEach(c=>LIST(c).forEach(v=>{if(v.score==null){v.daily=v.views/age(v.at);v.score=tscore(v)}DV.set(v.id,v)}));const AV=[...new Map(cats.flatMap(c=>LIST(c)).map(v=>[v.id,v])).values()];AV.forEach(v=>{if(!v._tp)v._tp=topicsOf(v)});const tcnt={};AV.forEach(v=>v._tp.forEach(t=>tcnt[t]=(tcnt[t]||0)+1));
+ if(HC!=='all'&&!(HC.startsWith('t:')?tcnt[HC.slice(2)]:cats.some(c=>c.id===HC)))HC='all';
  const upd=new Date(FEED.updated),tot=cats.reduce((a,c)=>a+LIST(c).length,0);
  const tops=cats.map(c=>LIST(c)[0]).filter(Boolean).sort((a,b)=>b.perf-a.perf),FREE_ID=tops.length?tops[0].id:'';
  let items;
  if(HC==='all')items=tops;
+ else if(HC.startsWith('t:')){let list=AV.filter(v=>v._tp.includes(HC.slice(2))).sort((a,b)=>b.perf-a.perf);if(SMALL)list=list.filter(v=>v.subs<=10000);items=list}
  else{const c=cats.find(c=>c.id===HC);let list=LIST(c);if(SMALL)list=list.filter(v=>v.subs<=10000);items=list.slice()}
  items.sort((a,b)=>(b.id===FREE_ID)-(a.id===FREE_ID));
  const free=items.filter(v=>v.id===FREE_ID),locked=items.filter(v=>v.id!==FREE_ID).slice(0,HC==='all'?15:12),rest=(HC==='all'?tot:items.length)-free.length-locked.length;
  if(OWNER){free.length=0;free.push(...items);locked.length=0}
  let h=(FEED.demo?'<div class="note">수집 서버 연결 전이라 <b>예시 데이터</b>로 보여 드리는 화면입니다.</div>':'')
   +'<a class="firebar" href="/hot/">'+flame('md')+'<div><b>지금 뜨는 영상</b><span>지난 1시간 동안 조회수가 가장 빨리 오른 순위 · 매시간 갱신</span></div><span class="live"><i></i>LIVE</span></a>'+'<div class="hhead"><div><h1>오늘의 떡상 영상</h1><p>최근 7일 한국 유튜브에서 <b>구독자 수보다 훨씬 많이 터진</b> 영상만 골랐습니다 · '+(upd.getMonth()+1)+'월 '+upd.getDate()+'일 '+String(upd.getHours()).padStart(2,'0')+':'+String(upd.getMinutes()).padStart(2,'0')+' 업데이트 · '+tot+'개</p></div><a class="pill dark" href="/pro/">요금제 보기</a></div>'
-  +(store.get('tr_tip1',0)?'':'<div class="tip1"><button class="tipx" aria-label="닫기">✕</button><b>처음이세요? 이렇게 보면 됩니다</b><ol><li><span class="mx m4"><b>62배</b></span> 는 <b>구독자 수보다 조회수가 62배</b> 나왔다는 뜻이에요. 작은 채널이 크게 터진 영상일수록 따라 하기 좋은 주제입니다.</li><li>영상을 누르면 <b>상세 분석</b>(떡상 지수, 시간당 조회수, 예상 수익, 댓글 반응)이 열리고, 제목 복사·공유도 됩니다.</li><li><b>지금 뜨는</b> 탭에서는 지난 1시간 동안 조회수가 가장 빨리 오르는 영상을 매시간 볼 수 있어요.</li></ol></div>')+(WATCH.length?'<a class="wlink" href="/channel/"><b>관심 채널 '+WATCH.length+'개</b><span>'+WATCH.slice(0,3).map(w=>esc(w.title||'')).join(' · ')+'</span><em>새 영상 보기 ›</em></a>':'')+'<div class="fmt"><button data-f="long" class="'+(FMT==='long'?'on':'')+'">롱폼 (4~20분)</button><button data-f="short" class="'+(FMT==='short'?'on':'')+'">쇼츠·짧은 영상</button></div>'+'<div class="cats"><button data-c="all" class="'+(HC==='all'?'on':'')+'">분야별 1위</button>'+cats.map(c=>'<button data-c="'+c.id+'" class="'+(HC===c.id?'on':'')+'">'+esc(c.name)+' <small>'+LIST(c).length+'</small></button>').join('')+'</div>';
- {const pool=HC==='all'?cats.flatMap(c=>LIST(c)):(cats.find(c=>c.id===HC)?LIST(cats.find(c=>c.id===HC)):[]);const tw=trendWords(pool);if(tw.length>=3)h+='<div class="twd"><b>터진 영상 제목에 많이 나온 말</b><span>'+(HC==='all'?'오늘 전체':'이 분야')+' · 누르면 그 말로 검색(검색 1회 사용)</span><div>'+tw.map(x=>'<a href="/search/?q='+encodeURIComponent(x[0])+'">'+esc(x[0])+' <small>'+x[1]+'</small></a>').join('')+'</div></div>'}
+  +(store.get('tr_tip1',0)?'':'<div class="tip1"><button class="tipx" aria-label="닫기">✕</button><b>처음이세요? 이렇게 보면 됩니다</b><ol><li><span class="mx m4"><b>62배</b></span> 는 <b>구독자 수보다 조회수가 62배</b> 나왔다는 뜻이에요. 작은 채널이 크게 터진 영상일수록 따라 하기 좋은 주제입니다.</li><li>영상을 누르면 <b>상세 분석</b>(떡상 지수, 시간당 조회수, 예상 수익, 댓글 반응)이 열리고, 제목 복사·공유도 됩니다.</li><li><b>지금 뜨는</b> 탭에서는 지난 1시간 동안 조회수가 가장 빨리 오르는 영상을 매시간 볼 수 있어요.</li></ol></div>')+(WATCH.length?'<a class="wlink" href="/channel/"><b>관심 채널 '+WATCH.length+'개</b><span>'+WATCH.slice(0,3).map(w=>esc(w.title||'')).join(' · ')+'</span><em>새 영상 보기 ›</em></a>':'')+'<div class="fmt"><button data-f="long" class="'+(FMT==='long'?'on':'')+'">롱폼 (4~20분)</button><button data-f="short" class="'+(FMT==='short'?'on':'')+'">쇼츠·짧은 영상</button></div>'+'<div class="cats"><button data-c="all" class="'+(HC==='all'?'on':'')+'">분야별 1위</button>'+cats.map(c=>'<button data-c="'+c.id+'" class="'+(HC===c.id?'on':'')+'">'+esc(c.name)+' <small>'+LIST(c).length+'</small></button>').join('')+'</div>'
+ h+='<div class="cats tcats"><span class="tlab">세부 주제</span>'+TOPICS.filter(t=>tcnt[t[0]]).sort((a,b)=>tcnt[b[0]]-tcnt[a[0]]).map(t=>'<button data-c="t:'+t[0]+'" class="'+(HC==='t:'+t[0]?'on':'')+'">'+esc(t[1])+' <small>'+tcnt[t[0]]+'</small></button>').join('')+'</div>';
+ {const pool=HC==='all'?AV:HC.startsWith('t:')?AV.filter(v=>v._tp.includes(HC.slice(2))):(cats.find(c=>c.id===HC)?LIST(cats.find(c=>c.id===HC)):[]);const tw=trendWords(pool);if(tw.length>=3)h+='<div class="twd"><b>터진 영상 제목에 많이 나온 말</b><span>'+(HC==='all'?'오늘 전체':'이 분야')+' · 누르면 그 말로 검색(검색 1회 사용)</span><div>'+tw.map(x=>'<a href="/search/?q='+encodeURIComponent(x[0])+'">'+esc(x[0])+' <small>'+x[1]+'</small></a>').join('')+'</div></div>'}
  if(HC!=='all')h+='<label class="sw"><input type="checkbox" id="small"'+(SMALL?' checked':'')+'> 구독자 1만 이하 채널만 <span class="probadge">플러스</span></label>';
  h+='<div class="grid">'+free.map(v=>cardHome(v,false)).join('')+(locked.length?locked.map((v,i)=>cardLocked(v,i)).join(''):'')+'</div>';
  if(!OWNER&&(locked.length||rest>0))h+='<div class="lock"><div class="lki"><i>🔒</i></div><div><b>오늘 무료 공개는 1개뿐 · 나머지 '+(tot-1)+'개는 플러스부터</b><span>플러스(월 9,900원)는 15개 분야 떡상 영상 전체와 구독자 1만 이하 작은 채널만 보기, 프로(월 19,900원)는 매일 아침 떡상 메일과 경쟁 채널 알림까지 쓸 수 있습니다.</span></div><a class="pill dark" href="/pro/">플러스로 전부 보기</a></div>';
