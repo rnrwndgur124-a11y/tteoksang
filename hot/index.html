@@ -161,6 +161,8 @@ body.noscroll{overflow:hidden}
 
 @media(max-width:640px){.cats{gap:6px}.cats button{height:34px;padding:0 11px;font-size:14px}}
 .tcats{margin-top:-4px}.tcats .tlab{display:flex;align-items:center;height:32px;font-size:13px;color:var(--sub);padding-right:4px}.tcats button{background:#1c1c1c;border:1px solid #2e2e2e}
+.ccb{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid #666;border-radius:4px;font-size:10px;line-height:16px;color:#ccc;vertical-align:middle}small.u{color:var(--mut);font-size:11px;margin-left:2px}
+.cats button.fh{display:none}.cats button.more{background:transparent;border:1px dashed var(--line,#444);color:var(--acc,#ffb020);font-weight:700}
 </style></head><body data-view="hot">
 <header class="mh"><button class="hb" id="menu" aria-label="메뉴"><svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button><a class="logo" href="/"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#ff0033"/><circle cx="16" cy="16" r="9" fill="none" stroke="#fff" stroke-width="1.4" opacity=".35"/><circle cx="16" cy="16" r="4.5" fill="none" stroke="#fff" stroke-width="1.4" opacity=".6"/><path d="M16 16 24.5 8.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/><circle cx="22" cy="11" r="2.4" fill="#ffd400"/></svg><span>떡상레이더</span><sup>KR</sup></a>
 <div class="sf"><form id="f-q" action="/search/" role="search"><input id="q" name="q" type="search" placeholder="검색" autocomplete="off"><button type="submit" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg></button></form></div><span class="beta">무료 베타</span></header>
@@ -224,14 +226,14 @@ async function api(ep,p){
   if(j.error){const why=(j.error.errors&&j.error.errors[0]&&j.error.errors[0].reason)||'';
     throw new Error(/quota/i.test(why)?'오늘 YouTube API 사용량이 모두 소진되었습니다. 한국 시간 오후 4~5시에 초기화됩니다.':'YouTube API 오류: '+(j.error.message||why))}
   return j}
-const mapV=v=>({id:v.id,title:v.snippet.title,ch:v.snippet.channelTitle,chId:v.snippet.channelId,at:v.snippet.publishedAt,thumb:(v.snippet.thumbnails.medium||v.snippet.thumbnails.default||{}).url||'',views:+(v.statistics.viewCount||0),likes:+(v.statistics.likeCount||0),cm:+(v.statistics.commentCount||0),sec:dur(v.contentDetails.duration),tags:(v.snippet.tags||[]).slice(0,30),desc:(v.snippet.description||'').slice(0,400)});
+const mapV=v=>({id:v.id,title:v.snippet.title,ch:v.snippet.channelTitle,chId:v.snippet.channelId,at:v.snippet.publishedAt,thumb:(v.snippet.thumbnails.medium||v.snippet.thumbnails.default||{}).url||'',views:+(v.statistics.viewCount||0),likes:+(v.statistics.likeCount||0),cm:+(v.statistics.commentCount||0),sec:dur(v.contentDetails.duration),cc:v.contentDetails.caption==='true',tags:(v.snippet.tags||[]).slice(0,30),desc:(v.snippet.description||'').slice(0,400)});
 async function details(ids){const out=[];for(let i=0;i<ids.length;i+=50){const j=await api('videos',{part:'snippet,statistics,contentDetails',id:ids.slice(i,i+50).join(','),maxResults:50});out.push(...(j.items||[]))}
   return out.filter(v=>v.snippet.liveBroadcastContent==='none').map(mapV)}
 async function chStats(vs){const ids=[...new Set(vs.map(v=>v.chId))],m={};
   for(let i=0;i<ids.length;i+=50){const j=await api('channels',{part:'snippet,statistics',id:ids.slice(i,i+50).join(',')});(j.items||[]).forEach(c=>{const s=c.statistics;m[c.id]={subs:s.hiddenSubscriberCount?0:+s.subscriberCount,vids:+s.videoCount,avg:(+s.viewCount)/Math.max(+s.videoCount,1),av:(c.snippet.thumbnails.default||{}).url||''}})}
   vs.forEach(v=>{const c=m[v.chId]||{};v.subs=c.subs||0;v.chVids=c.vids||0;v.chAvg=c.avg||0;v.av=c.av||''})}
 
-const DISC='<p class="disc">ⓘ <b>채널 대비·구독자 대비 배수</b>, <b>떡상 지수</b>, <b>분야 분류</b>, <b>추천 키워드</b>는 떡상 레이더가 YouTube 공개 수치(조회수·구독자 수 등)로 직접 계산·분류한 값이며, YouTube가 제공하거나 승인한 지표가 아닙니다. 조회수·구독자 수·제목 등 원본 정보는 YouTube Data API에서 그대로 가져옵니다.</p>';
+const DISC='<p class="disc">ⓘ <b>채널 대비·구독자 대비 배수</b>, <b>떡상 지수</b>, <b>분야 분류</b>, <b>추천 키워드</b>는 떡상 레이더가 YouTube 공개 수치(조회수·구독자 수 등)로 직접 계산·분류한 값이며, YouTube가 제공하거나 승인한 지표가 아닙니다. 조회수·구독자 수·제목 등 원본 정보는 YouTube Data API에서 그대로 가져옵니다. <b>조회수 대비 구독</b>은 총 조회수 1만 회당 구독자 수로, 높을수록 영상을 본 사람이 구독까지 잘 하는 채널입니다. <b>CC</b> 표시는 자막이 달린 영상입니다.</p>';
 /* 지표: 채널 대비 = 조회수÷채널 평균 조회수, 구독자 대비 = 조회수÷구독자 */
 function enrich(vs){vs.forEach(v=>{v.perf=v.subs?v.views/Math.max(v.subs,100):0;v.contrib=v.chAvg?v.views/v.chAvg:0;v.daily=v.views/age(v.at);v.hot=age(v.at)<=7&&v.daily>=Math.max((v.chAvg||0)/5,1000);v.score=tscore(v);v.lr=v.views?v.likes/v.views*100:0})}
 /* 떡상 지수(0~100, 떡상 레이더 자체 계산): 채널 평균 대비 50% + 구독자 대비 30% + 최근성 20% */
@@ -379,15 +381,15 @@ let T={rows:[],sort:{k:'views',d:-1},lim:40,kind:'video'};
 const isSaved=id=>saved.includes(id);
 const vurl=v=>'https://www.youtube.com/watch?v='+encodeURIComponent(v.id);
 const curl=id=>'https://www.youtube.com/channel/'+encodeURIComponent(id);
-const VC=[['title','동영상'],['views','조회수','n'],['subs','구독자','n'],['contrib','채널 대비 ⓘ','n'],['perf','구독자 대비 ⓘ','n'],['score','떡상 지수 ⓘ','n'],['daily','일평균','n'],['at','게시일','n']];
-const CC=[['title','채널'],['subs','구독자','n'],['chVids','동영상','n'],['chAvg','동영상당 평균 조회','n'],['ratio','구독자 대비 평균 ⓘ','n'],['grow','하루 평균 구독자 ⓘ','n'],['at','개설일','n']];
+const VC=[['title','동영상'],['views','조회수','n'],['subs','구독자','n'],['chVids','채널 영상 수','n'],['contrib','채널 대비 ⓘ','n'],['perf','구독자 대비 ⓘ','n'],['score','떡상 지수 ⓘ','n'],['daily','일평균','n'],['at','게시일','n']];
+const CC=[['title','채널'],['subs','구독자','n'],['chVids','동영상','n'],['tv','총 조회수','n'],['chAvg','동영상당 평균 조회','n'],['conv','조회수 대비 구독 ⓘ','n'],['ratio','구독자 대비 평균 ⓘ','n'],['grow','하루 평균 구독자 ⓘ','n'],['at','개설일','n']];
 function visible(){return T.rows.filter(v=>!hideV.has(v.id)&&!hideC.has(v.chId))}
 function sorted(){const st=T.sort;return [...visible()].sort((a,b)=>{let x=a[st.k],y=b[st.k];if(st.k==='at'){x=new Date(a.at);y=new Date(b.at)}if(st.k==='title'){x=a.title;y=b.title}return(x>y?1:x<y?-1:0)*st.d})}
 const thumb=v=>'<a class="th" href="'+vurl(v)+'" target="_blank" rel="noopener">'+(v.thumb?'<img loading="lazy" src="'+esc(v.thumb)+'" alt="">':'<span class="ph"></span>')+'<em>'+hms(v.sec)+'</em>'+(v.hot?'<span class="hotb">급상승</span>':'')+'</a>';
 const chLink=v=>'<a class="chn" href="'+(VIEW==='channel'?curl(v.chId)+'" target="_blank" rel="noopener':'/channel/?ch='+encodeURIComponent(v.chId))+'">'+esc(v.ch)+'</a>';
 function rowV(v){const ck='<label class="ck"><input type="checkbox" data-sel="'+esc(v.id)+'"'+(sel.has(v.id)?' checked':'')+' aria-label="선택"></label>';
-  return '<tr class="'+(sel.has(v.id)?'on':'')+'"><td><div class="vid">'+ck+thumb(v)+'<div class="meta"><a class="t" href="'+vurl(v)+'" data-dv="'+esc(v.id)+'">'+esc(v.title)+'</a>'+chLink(v)+(isSaved(v.id)?'<span class="lib">보관함</span>':'')+'</div></div></td><td class="n">'+num(v.views)+'</td><td class="n">'+(v.subs?kfmt(v.subs):'비공개')+'</td><td class="n">'+mult(v.contrib)+'</td><td class="n">'+mult(v.perf)+'</td><td class="n">'+sbadge(v.score||0)+'</td><td class="n">'+kfmt(v.daily)+'</td><td class="n dt">'+ymd(v.at)+'</td></tr>'}
-function rowC(c){return '<tr><td><div class="vid chrow"><a class="av" href="/channel/?ch='+encodeURIComponent(c.id)+'">'+(c.thumb?'<img loading="lazy" src="'+esc(c.thumb)+'" alt="">':'<span class="ph"></span>')+'</a><div class="meta"><a class="t" href="/channel/?ch='+encodeURIComponent(c.id)+'">'+esc(c.title)+'</a><span class="chn"><a href="'+curl(c.id)+'" target="_blank" rel="noopener">YouTube에서 보기</a> · <button class="wbtn" data-watch="'+esc(c.id)+'" data-wt="'+esc(c.title)+'" data-wa="'+esc(c.thumb||'')+'">'+(isWatched(c.id)?'★ 관심 채널':'☆ 관심 등록')+'</button></span></div></div></td><td class="n">'+(c.subs?kfmt(c.subs):'비공개')+'</td><td class="n">'+num(c.chVids)+'</td><td class="n">'+kfmt(c.chAvg)+'</td><td class="n">'+mult(c.ratio)+'</td><td class="n">'+(c.grow?kfmt(Math.round(c.grow))+'명':'-')+'</td><td class="n dt">'+ymd(c.at)+'</td></tr>'}
+  return '<tr class="'+(sel.has(v.id)?'on':'')+'"><td><div class="vid">'+ck+thumb(v)+'<div class="meta"><a class="t" href="'+vurl(v)+'" data-dv="'+esc(v.id)+'">'+esc(v.title)+'</a>'+chLink(v)+(isSaved(v.id)?'<span class="lib">보관함</span>':'')+(v.cc?'<span class="ccb" title="자막(CC) 있음">CC</span>':'')+'</div></div></td><td class="n">'+num(v.views)+'</td><td class="n">'+(v.subs?kfmt(v.subs):'비공개')+'</td><td class="n">'+(v.chVids?num(v.chVids):'-')+'</td><td class="n">'+mult(v.contrib)+'</td><td class="n">'+mult(v.perf)+'</td><td class="n">'+sbadge(v.score||0)+'</td><td class="n">'+kfmt(v.daily)+'</td><td class="n dt">'+ymd(v.at)+'</td></tr>'}
+function rowC(c){return '<tr><td><div class="vid chrow"><a class="av" href="/channel/?ch='+encodeURIComponent(c.id)+'">'+(c.thumb?'<img loading="lazy" src="'+esc(c.thumb)+'" alt="">':'<span class="ph"></span>')+'</a><div class="meta"><a class="t" href="/channel/?ch='+encodeURIComponent(c.id)+'">'+esc(c.title)+'</a><span class="chn"><a href="'+curl(c.id)+'" target="_blank" rel="noopener">YouTube에서 보기</a> · <button class="wbtn" data-watch="'+esc(c.id)+'" data-wt="'+esc(c.title)+'" data-wa="'+esc(c.thumb||'')+'">'+(isWatched(c.id)?'★ 관심 채널':'☆ 관심 등록')+'</button></span></div></div></td><td class="n">'+(c.subs?kfmt(c.subs):'비공개')+'</td><td class="n">'+num(c.chVids)+'</td><td class="n">'+kfmt(c.tv||0)+'</td><td class="n">'+kfmt(c.chAvg)+'</td><td class="n">'+(c.conv?(c.conv>=10?Math.round(c.conv):c.conv.toFixed(1))+'명<small class="u">/1만 회</small>':'-')+'</td><td class="n">'+mult(c.ratio)+'</td><td class="n">'+(c.grow?kfmt(Math.round(c.grow))+'명':'-')+'</td><td class="n dt">'+ymd(c.at)+'</td></tr>'}
 function card(v){return '<div class="card'+(sel.has(v.id)?' on':'')+'">'+thumb(v)+'<label class="ck cc"><input type="checkbox" data-sel="'+esc(v.id)+'"'+(sel.has(v.id)?' checked':'')+' aria-label="선택"></label><div class="cm"><span class="cav">'+(v.av?'<img loading="lazy" src="'+esc(v.av)+'" alt="">':esc((v.ch||'?').slice(0,1)))+'</span><div><a class="t" href="'+vurl(v)+'" data-dv="'+esc(v.id)+'">'+esc(v.title)+'</a>'+chLink(v)+'<span class="sm">조회수 '+kfmt(v.views)+'회 · '+ago(v.at)+'</span><div class="tags">'+(v.score!=null?'<span>떡상 지수 '+sbadge(v.score)+'</span>':'')+(v.contrib?'<span>채널 대비 '+mult(v.contrib)+'</span>':'')+(v.perf?'<span>구독자 대비 '+mult(v.perf)+'</span>':'')+'</div></div></div></div>'}
 function render(){const box=$('#tbl');if(!box)return;const rows=sorted(),cols=T.kind==='channel'?CC:VC,all=visible().length;
   $('#ttl').innerHTML=T.title?esc(T.title)+' <span>'+all+'개'+(T.rows.length>all?' (숨김 '+(T.rows.length-all)+')':'')+'</span>':'';
@@ -434,8 +436,8 @@ async function search(q){q=(q||'').trim();if(!q){$('#q').focus();return}T.q=q;
    if(DEMO){cs=[...new Map(demo().map(v=>[v.chId,v])).values()].map(v=>({id:v.chId,chId:v.chId,title:v.ch,thumb:'',subs:v.subs,chVids:v.chVids,chAvg:v.chAvg,at:'2022-05-01'}))}
    else{const s=await api('search',{part:'snippet',q,type:'channel',maxResults:50,regionCode:F.r});spend('q');const ids=(s.items||[]).map(x=>x.id.channelId);
     if(!ids.length)throw new Error('검색된 채널이 없습니다.');const j=await api('channels',{part:'snippet,statistics',id:ids.join(',')});
-    cs=(j.items||[]).map(c=>({id:c.id,chId:c.id,title:c.snippet.title,thumb:(c.snippet.thumbnails.default||{}).url||'',subs:c.statistics.hiddenSubscriberCount?0:+c.statistics.subscriberCount,chVids:+c.statistics.videoCount,chAvg:(+c.statistics.viewCount)/Math.max(+c.statistics.videoCount,1),at:c.snippet.publishedAt}))}
-   cs.forEach(c=>{c.ratio=c.subs?c.chAvg/c.subs:0;c.grow=c.subs?c.subs/Math.max(age(c.at),1):0});show(cs,'channel','"'+q+'" 채널');return}
+    cs=(j.items||[]).map(c=>({id:c.id,chId:c.id,title:c.snippet.title,thumb:(c.snippet.thumbnails.default||{}).url||'',subs:c.statistics.hiddenSubscriberCount?0:+c.statistics.subscriberCount,chVids:+c.statistics.videoCount,chAvg:(+c.statistics.viewCount)/Math.max(+c.statistics.videoCount,1),tv:+c.statistics.viewCount||0,at:c.snippet.publishedAt}))}
+   cs.forEach(c=>{if(c.tv==null)c.tv=Math.round(c.chAvg*c.chVids);c.ratio=c.subs?c.chAvg/c.subs:0;c.grow=c.subs?c.subs/Math.max(age(c.at),1):0;c.conv=c.tv&&c.subs?c.subs/c.tv*10000:0});show(cs,'channel','"'+q+'" 채널');return}
   let vs;const d=+F.d;
   if(DEMO){vs=demo().filter(v=>!d||age(v.at)<=Math.max(d,60))}
   else{const p={part:'snippet',q,type:'video',maxResults:50,order:'viewCount',regionCode:F.r,safeSearch:'moderate'};if(d)p.publishedAfter=new Date(Date.now()-d*864e5).toISOString();
@@ -509,20 +511,20 @@ function flame(c){return '<svg class="fl '+(c||'')+'" viewBox="0 0 64 80" aria-h
 function embers(n){let s='';for(let i=0;i<n;i++){const r=(i*37%100),d=(1.6+(i*13%20)/10).toFixed(1);s+='<i class="em" style="left:'+r+'%;--dx:'+((i%2?1:-1)*(10+i*7%30))+'px;animation-duration:'+d+'s;animation-delay:'+((i*0.37)%2.4).toFixed(2)+'s"></i>'}return s}
 const agoH=d=>{const h=(Date.now()-new Date(d))/36e5;return h<1?Math.max(1,Math.round(h*60))+'분 전':h<24?Math.floor(h)+'시간 전':Math.floor(h/24)+'일 전'};
 const heat=x=>x>=100000?3:x>=10000?2:1,fls=x=>'<span class="fls">'+Array.from({length:heat(x)},()=>flame('sm')).join('')+'</span>',hbar=n=>'<span class="bar" style="width:'+n+'em"></span>';
-const TOPICS=[['ai','AI·인공지능',/AI|인공지능|챗\s?GPT|GPT|클로드|제미나이|딥시크|에이전트|자동화/i,[]],
+const TOPICS=[['ai','AI·인공지능',/(^|[^a-z])AI([^a-z]|$)|인공지능|챗\s?GPT|GPT|클로드|제미나이|딥시크|에이전트|자동화/i,[]],
 ['dev','코딩·개발',/코딩|개발자|프로그래밍|파이썬|앱\s?만들|웹사이트|노코드|바이브\s?코딩/i,[]],
-['tech','IT·전자기기',/아이폰|갤럭시|노트북|맥북|언박싱|태블릿|아이패드|이어폰|스마트폰|컴퓨터|그래픽카드|PC|애플|삼성전자/i,['과학기술']],
+['tech','IT·전자기기',/아이폰|갤럭시|노트북|맥북|언박싱|태블릿|아이패드|이어폰|스마트폰|컴퓨터|그래픽카드|(^|[^a-z])PC([^a-z]|$)|애플|삼성전자|iPhone|Galaxy/i,['과학기술']],
 ['stock','주식·코인',/주식|코인|비트코인|이더리움|ETF|나스닥|테슬라\s?주가|증시|배당|미장|국장/i,[]],
 ['money','부업·창업',/부업|재테크|월급|수익|돈\s?버는|창업|사업|매출|자영업|스마트스토어|쿠팡|N잡|월\s?\d+만/i,[]],
 ['estate','부동산',/부동산|아파트|집값|청약|전세|월세|분양|재건축|임장/i,[]],
 ['econ','경제',/경제|금리|환율|물가|연금|세금|국민연금|대출|은행|관세/i,[]],
 ['news','뉴스·시사',/뉴스|속보|사건|정치|대통령|국회|이슈|단독|논란|재판|검찰|경찰|선거/i,['뉴스·정치']],
 ['crime','사건사고·미스터리',/사건|사고|살인|실종|범죄|미스터리|미제|그것이\s?알고|공포|괴담|소름/i,[]],
-['history','역사·지식',/역사|조선|고려|전쟁|세계사|한국사|지식|상식|과학|우주|지구|원리|이유/i,[]],
+['history','역사·지식',/역사|조선|고려|전쟁|세계사|한국사|지식|상식|과학|우주|지구|원리/i,[]],
 ['self','자기계발·동기부여',/자기계발|동기부여|성공|습관|마인드|부자|명언|인생|멘탈|루틴/i,[]],
 ['psy','심리·인간관계',/심리|인간관계|연애|이별|썸|결혼|부부|MBTI|성격|친구/i,[]],
 ['story','썰·사연',/썰|사연|실화|레전드\s?썰|참교육|사이다|막장|인생\s?이야기/i,[]],
-['game','게임',/게임|롤|LOL|리그\s?오브|메이플|배그|발로란트|마크|마인크래프트|피파|FC\s?온라인|롤토체스|스타크래프트|공략|닌텐도|스팀|로블록스|포켓몬\s?게임/i,['게임']],
+['game','게임',/게임|롤|(^|[^a-z])LOL([^a-z]|$)|리그\s?오브|메이플|배그|발로란트|마크|마인크래프트|피파|FC\s?온라인|롤토체스|스타크래프트|공략|닌텐도|스팀|로블록스|포켓몬\s?게임/i,['게임']],
 ['esports','e스포츠·스트리머',/페이커|T1|LCK|e스포츠|이스포츠|롤드컵|스트리머|치지직|숲|아프리카|방송\s?하이라이트|침착맨|풍월량/i,[]],
 ['anime','애니·만화',/애니|만화|원피스|나루토|귀멸|주술|포켓몬|유희왕|짱구|코난|드래곤볼|지브리|건담/i,[]],
 ['webtoon','웹툰·웹소설',/웹툰|웹소설|회귀|환생|헌터|레벨업/i,[]],
@@ -566,7 +568,7 @@ const TOPICS=[['ai','AI·인공지능',/AI|인공지능|챗\s?GPT|GPT|클로드|
 ['home','인테리어·살림',/인테리어|살림|청소|정리|수납|집꾸미기|이사|가전|다이소/i,[]],
 ['tips','생활꿀팁',/꿀팁|팁|하는\s?법|방법|알아두면|모르면\s?손해|필수/i,[]],
 ['diy','DIY·만들기',/DIY|만들기|공예|리폼|그림|그리기|미술|드로잉/i,[]],
-['review','리뷰·추천',/리뷰|추천|비교|후기|내돈내산|가성비|순위|TOP/i,[]],
+['review','리뷰·추천',/리뷰|추천|비교|후기|내돈내산|가성비|순위|(^|[^a-z])TOP\s?\d/i,[]],
 ['overseas','해외반응·외국인',/해외\s?반응|외국인|해외에서|한국\s?방문|한국에\s?온/i,[]],
 ['military','밀리터리',/군대|군인|밀리터리|전투기|탱크|무기|해병|특수부대|예비군/i,[]],
 ['religion','운세·종교',/운세|타로|사주|띠별|풍수|명리|교회|성경|불교|스님|목사/i,[]],
@@ -591,7 +593,7 @@ function renderRising(){if(!HOTD.regions[HR])HR='KR';const all=(HOTD.regions[HR]
  const mins=Math.max(1,Math.round((Date.now()-new Date(HOTD.updated))/6e4));
  let h=(HOTD.demo?'<div class="note">수집 서버 연결 전이라 <b>예시 데이터</b>로 보여 드리는 화면입니다.</div>':'')
   +'<div class="fire"><div class="fwall">'+Array.from({length:16},(_,i)=>flame('w" style="left:'+(i*6.6-3)+'%;height:'+(46+(i*29%40))+'px;animation-delay:'+(i*.13).toFixed(2)+'s')).join('')+'</div><div class="embers">'+embers(26)+'</div>'+flame('big')+'<div class="ft"><h1>지금 뜨는 영상</h1><p><span class="live"><i></i>LIVE</span>지난 1시간 동안 조회수가 가장 빨리 오른 '+RN+' 영상 · 매시간 갱신 · '+(mins<60?mins+'분 전':Math.round(mins/60)+'시간 전')+' 업데이트</p></div></div>'
-  +'<div class="rtabs">'+RG.map(x=>{const n=((HOTD.regions[x[0]]||{}).items||[]).length;return '<button data-hr="'+x[0]+'" class="'+(HR===x[0]?'on':'')+'"'+(n?'':' disabled')+'><span class="flag">'+x[1]+'</span>'+x[2]+(n?'':' <small>준비 중</small>')+'</button>'}).join('')+'</div>'+'<div class="fmt hfmt">'+[['all','전체'],['long','롱폼'],['short','쇼츠']].map(x=>'<button data-hfm="'+x[0]+'" class="'+(HFM===x[0]?'on':'')+'">'+x[1]+' <small>'+(x[0]==='all'?all.length:x[0]==='long'?all.filter(v=>!isSh(v)).length:all.filter(isSh).length)+'</small></button>').join('')+'</div>'+'<div class="cats hcats">'+[['all','전체',base.length],['small','작은 채널 (구독 10만↓)',base.filter(isSm).length]].concat(cats.map(t=>[t[0],t[1],cc[t[0]]])).map(x=>'<button data-hf="'+esc(x[0])+'" class="'+(HF===x[0]?'on':'')+'">'+esc(x[1])+' <small>'+x[2]+'</small></button>').join('')+'</div>';
+  +'<div class="rtabs">'+RG.map(x=>{const n=((HOTD.regions[x[0]]||{}).items||[]).length;return '<button data-hr="'+x[0]+'" class="'+(HR===x[0]?'on':'')+'"'+(n?'':' disabled')+'>'+x[2]+(n?'':' <small>준비 중</small>')+'</button>'}).join('')+'</div>'+'<div class="fmt hfmt">'+[['all','전체'],['long','롱폼'],['short','쇼츠']].map(x=>'<button data-hfm="'+x[0]+'" class="'+(HFM===x[0]?'on':'')+'">'+x[1]+' <small>'+(x[0]==='all'?all.length:x[0]==='long'?all.filter(v=>!isSh(v)).length:all.filter(isSh).length)+'</small></button>').join('')+'</div>'+'<div class="cats hcats">'+[['all','전체',base.length],['small','작은 채널 (구독 10만↓)',base.filter(isSm).length]].concat(cats.map(t=>[t[0],t[1],cc[t[0]]])).map(x=>'<button data-hf="'+esc(x[0])+'" class="'+(HF===x[0]?'on':'')+'">'+esc(x[1])+' <small>'+x[2]+'</small></button>').join('')+'</div>';
  if(HR==='KR'){const tw=trendWords(list);if(tw.length>=3)h+='<div class="twd"><b>지금 뜨는 영상 제목에 많이 나온 말</b><span>누르면 그 말로 검색(검색 1회 사용)</span><div>'+tw.map(x=>'<a href="/search/?q='+encodeURIComponent(x[0])+'">'+esc(x[0])+' <small>'+x[1]+'</small></a>').join('')+'</div></div>'}
  const shown=list.slice(0,OWNER?150:30);
  h+='<div class="hlist">'+(shown.length?shown.map(v=>OWNER||v.id===FREE?hotRow(v):hotLock(v)).join(''):'<div class="state">이 분야에는 지금 뜨는 영상이 없습니다.</div>')+'</div>';
@@ -673,6 +675,11 @@ else if(VIEW==='trending'){$('[data-f=d]').hidden=true;$$('.chips .sep')[0].hidd
 else if(VIEW==='library'){$('#chips').hidden=true;$('#a-save').hidden=true;$('#a-fold').hidden=false;$('#a-hidec').hidden=true;$('#a-hidev').textContent='보관함에서 빼기';
  if(saved.length){loadLib()}else state('<b>보관함이 비어 있습니다.</b><br>영상을 눌러 상세 화면에서 [보관함에 담기]를 누르거나, 검색 결과에서 여러 개를 골라 [보관함에 추가]하면 여기에 모입니다. 담아 둔 영상은 조회수 변화도 기록됩니다.<div class="ecta"><a class="pill dark" href="/">오늘의 떡상 보기</a><a class="pill" href="/search/">키워드로 찾기</a></div>','info')}
 }
+
+/* chip folding: long topic rows show top 20, rest behind 더 보기 */
+const FOLDN=20,FOLDOPEN=new Set();
+function foldChips(){document.querySelectorAll('.tcats,.hcats').forEach(row=>{if(row.dataset.fd)return;row.dataset.fd=1;const bs=[...row.querySelectorAll('button[data-c],button[data-hf]')];if(bs.length<=FOLDN+4)return;const key=row.classList.contains('tcats')?'t':'h';const onIdx=bs.findIndex(b=>b.classList.contains('on'));if(FOLDOPEN.has(key)||onIdx>=FOLDN)return;bs.slice(FOLDN).forEach(b=>b.classList.add('fh'));const m=document.createElement('button');m.className='more';m.type='button';m.textContent='+ '+(bs.length-FOLDN)+'개 더 보기';m.onclick=e=>{e.stopPropagation();FOLDOPEN.add(key);bs.forEach(b=>b.classList.remove('fh'));m.remove()};row.appendChild(m)})}
+new MutationObserver(()=>{clearTimeout(foldChips._t);foldChips._t=setTimeout(foldChips,0)}).observe(document.documentElement,{childList:true,subtree:true});
 </script>
 </main><nav class="btab" aria-label="빠른 메뉴"><a href="/" data-nav="home"><svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>오늘의 떡상</span></a><a href="/hot/" data-nav="hot"><svg class="bfl" viewBox="0 0 64 80"><defs><linearGradient id="bfg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff1e00"/><stop offset=".6" stop-color="#ff8a00"/><stop offset="1" stop-color="#ffd84d"/></linearGradient></defs><path d="M32 2C36 18 56 28 56 50a24 24 0 0 1-48 0c0-11 5-18 11-22-1 8 2 13 7 15-2-14 3-27 6-41z"/></svg><span>지금 뜨는</span></a><a href="/search/" data-nav="find"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span>찾기</span></a><a href="/channel/" data-nav="channel"><svg viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></svg><span>채널 분석</span></a><a href="/library/" data-nav="library"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>보관함</span></a></nav><button class="totop" id="totop" aria-label="맨 위로" hidden><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button><script>(()=>{const t=document.getElementById("totop");let on=false;addEventListener("scroll",()=>{const s=scrollY>1200;if(s!==on){on=s;t.hidden=!s}},{passive:true});t.onclick=()=>scrollTo({top:0,behavior:"smooth"})})()</script>
 <script>{const v=document.body.dataset.view;document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===v)a.classList.add('on')});
