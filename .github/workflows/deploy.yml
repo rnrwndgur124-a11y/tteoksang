@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.d.outputs.page_url }}
+      url: ${{ steps.d1.outputs.page_url || steps.d.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -55,5 +55,11 @@ jobs:
           ls _site
       - uses: actions/upload-pages-artifact@v3
         with: { path: _site }
+      - id: d1
+        uses: actions/deploy-pages@v4
+        continue-on-error: true   # 깃허브 쪽 일시 오류(아티팩트 조회 실패)가 잦아서 한 번 더 시도
+      - if: steps.d1.outcome == 'failure'
+        run: sleep 40
       - id: d
+        if: steps.d1.outcome == 'failure'
         uses: actions/deploy-pages@v4
