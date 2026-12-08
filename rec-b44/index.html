@@ -26,7 +26,7 @@ const cover=document.getElementById('cover'),st=document.getElementById('st'),go
 window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('p',{videoId:VID,playerVars:{controls:0,rel:0,modestbranding:1,iv_load_policy:3,disablekb:1,playsinline:1,fs:0,cc_load_policy:0},events:{onReady:()=>{ready=true;st.textContent='준비됨'},onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)next()}}})};
 function black(ms){cover.innerHTML='';cover.style.display='flex';return new Promise(r=>setTimeout(r,ms))}
 async function next(){clearTimeout(timer);i++;await black(2000);
- if(i>=SEG.length){cover.innerHTML='<b>끝</b><p>녹화 파일을 저장하는 중입니다…</p>';stopRec();return}
+ if(i>=SEG.length){cover.innerHTML='<b style="color:#ffcf3d">저장 중입니다. 아직 끄지 마세요!</b>';stopRec();return}
  const [s,e]=SEG[i];P.loadVideoById({videoId:VID,startSeconds:s-PAD,endSeconds:e+PAD});
  setTimeout(()=>{cover.style.display='none'},700);
  timer=setTimeout(()=>{if(P.getPlayerState()!==YT.PlayerState.ENDED)next()},(e-s+2*PAD+25)*1000)}
@@ -38,8 +38,8 @@ async function startRec(){
  return stream.getAudioTracks().length>0}
 function stopRec(){if(!rec){cover.innerHTML='<b>끝</b><p>녹화가 켜져 있지 않았습니다.</p>';return}
  rec.onstop=()=>{const b=new Blob(chunks,{type:'video/webm'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='AI성공학_인터뷰녹화.webm';document.body.appendChild(a);a.click();
-  stream.getTracks().forEach(t=>t.stop());cover.innerHTML='<b>끝! 저장했습니다</b><p>파일 이름: AI성공학_인터뷰녹화.webm ('+(b.size/1048576).toFixed(1)+'MB)<br>크롬 다운로드 폴더에 있습니다. 이제 Claude에게 "다 했다"고 말해 주세요.</p>'};
- setTimeout(()=>rec.stop(),800)}
+  stream.getTracks().forEach(t=>t.stop());cover.innerHTML='<b style="color:#4cd387">저장 완료. 이제 꺼도 됩니다</b><p>AI성공학_인터뷰녹화.webm ('+(b.size/1048576).toFixed(1)+'MB) · 크롬 다운로드 폴더</p>'};
+ rec.requestData();rec.stop()}
 go.onclick=async()=>{if(!ready){st.textContent='플레이어를 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요.';return}
  let au=false;try{au=await startRec()}catch(e){st.textContent='녹화가 허용되지 않았습니다. 다시 누르고 [공유]를 눌러 주세요.';return}
  if(!au){st.textContent='소리가 녹음되지 않습니다. 녹화를 멈추고 다시 눌러, 창 아래 "탭 오디오도 공유"를 켠 채 [공유]를 눌러 주세요.';stream.getTracks().forEach(t=>t.stop());rec=null;return}
