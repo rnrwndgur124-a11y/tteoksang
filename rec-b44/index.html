@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>녹화용 재생</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.5 "Malgun Gothic",sans-serif;overflow:hidden}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#box{width:min(100vw,177.78vh);aspect-ratio:16/9;position:relative}
+#box iframe,#p{position:absolute;inset:0;width:100%;height:100%;border:0}
+#cover{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:20px}
+#cover b{font-size:28px}#cover p{margin:0;color:#bbb;max-width:640px}
+#go{font:inherit;font-size:22px;font-weight:700;padding:16px 36px;border:0;border-radius:40px;background:#ff2d2d;color:#fff;cursor:pointer}
+.black{background:#000!important}
+</style></head><body>
+<div id="wrap"><div id="box"><div id="p"></div></div></div>
+<div id="cover"><b>인터뷰 4개 이어서 재생</b>
+<p>1. 키보드 <b>F11</b>로 크롬을 전체 화면으로 만드세요.<br>2. <b>Win + Alt + R</b>로 녹화를 켜세요.<br>3. 아래 버튼을 누르면 4개 구간이 자동으로 이어서 나옵니다(약 1분 10초).<br>4. "끝"이 뜨면 <b>Win + Alt + R</b>로 녹화를 멈추세요.</p>
+<button id="go">▶ 시작</button><p id="st"></p></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+{
+const VID='L9KvV_UOs3A';
+const SEG=[[27,43],[55,69],[1186,1201],[1909,1928]]; // 0:27-0:43, 0:55-1:09, 19:46-20:01, 31:49-32:08
+const PAD=1; // 앞뒤 1초 여유 (편집에서 잘라 냄)
+let P=null,i=-1,ready=false,timer=0;
+const cover=document.getElementById('cover'),st=document.getElementById('st'),go=document.getElementById('go');
+window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('p',{videoId:VID,playerVars:{controls:0,rel:0,modestbranding:1,iv_load_policy:3,disablekb:1,playsinline:1,fs:0,cc_load_policy:0},events:{onReady:()=>{ready=true;st.textContent='준비됨'},onStateChange:e=>{if(e.data===YT.PlayerState.ENDED)next()}}})};
+function black(ms){cover.innerHTML='';cover.style.display='flex';return new Promise(r=>setTimeout(r,ms))}
+async function next(){clearTimeout(timer);i++;await black(2000);
+ if(i>=SEG.length){cover.innerHTML='<b>끝</b><p>이제 Win + Alt + R 로 녹화를 멈추세요.</p>';return}
+ const [s,e]=SEG[i];P.loadVideoById({videoId:VID,startSeconds:s-PAD,endSeconds:e+PAD});
+ setTimeout(()=>{cover.style.display='none'},700);
+ timer=setTimeout(()=>{if(P.getPlayerState()!==YT.PlayerState.ENDED)next()},(e-s+2*PAD+25)*1000)}
+go.onclick=()=>{if(!ready){st.textContent='플레이어를 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요.';return}P.unMute&&P.unMute();P.setVolume&&P.setVolume(100);next()};
+}
+</script>
+</body></html>
