@@ -507,8 +507,10 @@ else if(VIEW==='library'){$('#chips').hidden=true;$('#a-save').hidden=true;$('#a
  if(saved.length){loadLib()}else state('<b>보관함이 비어 있습니다.</b><br>영상을 눌러 상세 화면에서 [보관함에 담기]를 누르거나, 검색 결과에서 여러 개를 골라 [보관함에 추가]하면 여기에 모입니다. 담아 둔 영상은 조회수 변화도 기록됩니다.<div class="ecta"><a class="pill dark" href="/">오늘의 떡상 보기</a><a class="pill" href="/search/">키워드로 찾기</a></div>','info')}
 }
 
-/* chip folding: long topic rows show top 20, rest behind 더 보기 */
-const FOLDN=20,FOLDOPEN=new Set();
-function foldChips(){document.querySelectorAll('.tcats,.hcats').forEach(row=>{if(row.dataset.fd)return;row.dataset.fd=1;const bs=[...row.querySelectorAll('button[data-c],button[data-hf]')];if(bs.length<=FOLDN+4)return;const key=row.classList.contains('tcats')?'t':'h';const onIdx=bs.findIndex(b=>b.classList.contains('on'));if(FOLDOPEN.has(key)||onIdx>=FOLDN)return;bs.slice(FOLDN).forEach(b=>b.classList.add('fh'));const m=document.createElement('button');m.className='more';m.type='button';m.textContent='+ '+(bs.length-FOLDN)+'개 더 보기';m.onclick=e=>{e.stopPropagation();FOLDOPEN.add(key);bs.forEach(b=>b.classList.remove('fh'));m.remove()};row.appendChild(m)})}
+/* chip folding: topic rows start folded, 더 보기 / 접기 toggle */
+const FOLDN=12,FOLDOPEN=new Set();
+function foldChips(){document.querySelectorAll('.tcats,.hcats,.cats').forEach(row=>{if(row.dataset.fd)return;row.dataset.fd=1;const bs=[...row.querySelectorAll('button[data-c],button[data-hf]')];if(bs.length<=FOLDN+2)return;const key=(row.className||'')+location.pathname;const m=document.createElement('button');m.className='more';m.type='button';row.appendChild(m);
+ const set=open=>{bs.forEach((b,i)=>b.classList.toggle('fh',!open&&i>=FOLDN&&!b.classList.contains('on')));m.textContent=open?'▲ 접기':'▼ 주제 '+(bs.length-FOLDN)+'개 더 보기';open?FOLDOPEN.add(key):FOLDOPEN.delete(key)};
+ m.onclick=e=>{e.stopPropagation();e.preventDefault();set(!FOLDOPEN.has(key))};set(FOLDOPEN.has(key))})}
 new MutationObserver(()=>{clearTimeout(foldChips._t);foldChips._t=setTimeout(foldChips,0)}).observe(document.documentElement,{childList:true,subtree:true});
 </script>

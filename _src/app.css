@@ -135,4 +135,4 @@ body.noscroll{overflow:hidden}
 @media(max-width:640px){.cats{gap:6px}.cats button{height:34px;padding:0 11px;font-size:14px}}
 .tcats{margin-top:-4px}.tcats .tlab{display:flex;align-items:center;height:32px;font-size:13px;color:var(--sub);padding-right:4px}.tcats button{background:#1c1c1c;border:1px solid #2e2e2e}
 .ccb{display:inline-block;margin-left:6px;padding:0 5px;border:1px solid #666;border-radius:4px;font-size:10px;line-height:16px;color:#ccc;vertical-align:middle}small.u{color:var(--mut);font-size:11px;margin-left:2px}
-.cats button.fh{display:none}.cats button.more{background:transparent;border:1px dashed var(--line,#444);color:var(--acc,#ffb020);font-weight:700}
+.cats button.fh{display:none}.cats button.more{background:transparent;border:1px dashed #ffb020;color:#ffb020;font-weight:700;flex-basis:100%;max-width:220px}
