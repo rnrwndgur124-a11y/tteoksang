@@ -4,7 +4,7 @@ name: 사이트 배포 + 오늘의 떡상 수집
 on:
   schedule:
     - cron: '7 21 * * *'   # 매일 한국 시간 06:07 (오늘의 떡상)
-    - cron: '17 * * * *'   # 매시간 17분 (지금 뜨는 영상)
+    - cron: '17,47 * * * *'   # 매시간 17분 (지금 뜨는 영상), 47분은 깃허브가 17분 실행을 건너뛰었을 때 대비
   workflow_dispatch:
   push:
     branches: [main]
@@ -35,7 +35,7 @@ jobs:
           daily=0
           if [ "${{ github.event.schedule }}" = "7 21 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then daily=1; fi
           if [ "$daily" = "0" ] && curl -fsS https://tteoksang.com/data/feed.json -o data/feed.json; then
-            python3 -c "import json,datetime as d;u=json.load(open('data/feed.json'))['updated'][:10];t=(d.datetime.utcnow()+d.timedelta(hours=9)).date().isoformat();exit(0 if u>=str(d.date.fromisoformat(t)-d.timedelta(days=1)) else 1)" && { echo "기존 목록 재사용"; exit 0; }
+            python3 -c "import json,datetime as d;u=json.load(open('data/feed.json'))['updated'];k=d.datetime.utcnow()+d.timedelta(hours=9);need=(k.date() if k.hour>=7 else k.date()-d.timedelta(days=1));uk=(d.datetime.fromisoformat(u.replace('Z','+00:00')).astimezone(d.timezone(d.timedelta(hours=9)))).date();exit(0 if uk>=need else 1)" && { echo "기존 목록 재사용"; exit 0; }
           fi
           python _src/collect.py || curl -fsS https://tteoksang.com/data/feed.json -o data/feed.json
       - name: 지금 뜨는 영상 수집

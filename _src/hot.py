@@ -119,7 +119,7 @@ def main():
         except Exception: prev = {}
     if prev.get('updated') and prev.get('regions'):
         pt = datetime.datetime.fromisoformat(prev['updated'].replace('Z', '+00:00')).timestamp()
-        if now.timestamp() - pt < 25 * 60:  # 바로 전에 받았으면 그대로 쓴다(한도 절약, 너무 짧은 간격은 속도가 부정확)
+        if now.timestamp() - pt < 50 * 60:  # 50분 안에 받았으면 그대로 쓴다(17분·47분 두 번 실행 중 한 번만 수집, 한도 절약)
             json.dump(prev, open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
             print('최근 목록 재사용'); return
     psnap = prev.get('snap', {})
