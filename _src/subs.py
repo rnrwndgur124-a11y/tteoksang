@@ -86,7 +86,13 @@ def main():
                 walk_ids(json.load(open(os.path.join(D, fn), encoding='utf-8')), ids)
             except Exception as e:
                 print('skip', fn, e)
-        order = list(dict.fromkeys(ids + list(hist.keys())))[:MAXCH]
+        try:
+            with urllib.request.urlopen('https://tuzaworld-f5ebf-default-rtdb.asia-southeast1.firebasedatabase.app/tt/wc.json?shallow=true', timeout=20) as r:
+                wc = [k for k in (json.load(r) or {}) if k.startswith('UC')]
+        except Exception as e:
+            wc = []; print('wc skip', e)
+        print('watched', len(wc))
+        order = list(dict.fromkeys(wc + ids + list(hist.keys())))[:MAXCH]
         got = 0
         for i in range(0, len(order), 50):
             try:
