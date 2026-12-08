@@ -48,6 +48,13 @@ jobs:
           if [ "${{ github.event_name }}" = "push" ] && grep -q '"regions"' data/hot.prev.json 2>/dev/null; then cp data/hot.prev.json data/hot.json
           else python _src/hot.py || { [ -s data/hot.prev.json ] && cp data/hot.prev.json data/hot.json; } || true; fi
           rm -f data/hot.prev.json
+      - name: 채널 구독자 변화 기록 (최근 30일)
+        env:
+          YT_KEY: ${{ secrets.YT_KEY }}
+        run: |
+          if [ -z "$YT_KEY" ]; then export YT_KEY="$(grep -o "KEY='AIza[^']*'" index.html | head -1 | cut -d"'" -f2)"; fi
+          if [ "${{ github.event.schedule }}" = "7 21 * * *" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then python _src/subs.py daily || true; else python _src/subs.py || true; fi
+          ls data/subs | wc -l || true
       - name: 배포본 묶기
         run: |
           mkdir _site
