@@ -5,6 +5,8 @@ DOM = sys.argv[2] if len(sys.argv) > 2 else 'tteoksang.com'
 PFX = sys.argv[3] if len(sys.argv) > 3 else ''  # 임시 github.io 하위 경로 예: /tteoksang
 U = 'https://' + DOM + '/'
 H = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, H)
+from articles import ARTICLES
 OUT = H + '/build'
 BASE = r"""
 :root{color-scheme:dark;--bg:#0f0f0f;--ink:#f1f1f1;--sub:#aaaaaa;--mut:#717171;--line:#303030;--chip:#272727;--chiph:#3f3f3f;--hov:#1a1a1a;--self:#2a1215;--link:#ff4e45;--red:#ff0033;--pri:#ff0033;--prih:#d9002b}
@@ -83,7 +85,7 @@ page('hot/', '지금 뜨는 영상 - 실시간 유튜브 급상승 | 떡상 레�
 page('trending/', '인기 동영상 | 떡상 레이더', '한국·미국·일본 유튜브 인기 동영상을 채널 대비·구독자 대비 성과와 함께 봅니다.', app, '', 'trending', css)
 page('library/', '보관함 | 떡상 레이더', '떡상 레이더 보관함', app, '<meta name="robots" content="noindex">', 'library', css)
 
-page('guide/', '가이드 - 채널 대비·구독자 대비 계산 기준 | 떡상 레이더', '떡상 레이더의 채널 대비, 구독자 대비, 등급, 일평균, 급상승 표시가 어떻게 계산되는지 설명합니다.', """<div class="doc"><h1>가이드</h1><p>떡상 레이더의 지표가 무엇을 뜻하는지, 어떻게 계산하는지 설명합니다.</p>
+page('guide/', '가이드 - 채널 대비·구독자 대비 계산 기준 | 떡상 레이더', '떡상 레이더의 채널 대비, 구독자 대비, 등급, 일평균, 급상승 표시가 어떻게 계산되는지 설명합니다.', """<div class="doc"><h1>가이드</h1><p>떡상 레이더의 지표가 무엇을 뜻하는지, 어떻게 계산하는지 설명합니다.</p>""" + '<h2>유튜브 노하우</h2><ul class="alist">' + ''.join(f'<li><a href="/guide/{a[0]}/">{a[1]}</a></li>' for a in ARTICLES) + '</ul>' + """
 <h2>채널 대비와 구독자 대비</h2><table><tr><th>지표</th><th>계산</th><th>읽는 법</th></tr>
 <tr><td>채널 대비</td><td>영상 조회수 ÷ 채널 평균 조회수. 동영상 찾기에서는 채널 전체 조회수 ÷ 영상 수, 채널 분석에서는 최근 영상 조회수의 중앙값(4분 이상·미만 따로)을 평균으로 씁니다.</td><td>그 채널 안에서 이 영상이 얼마나 잘 됐는지</td></tr>
 <tr><td>구독자 대비</td><td>영상 조회수 ÷ 구독자 수(100명 미만은 100명)</td><td>채널 규모에 비해 얼마나 멀리 퍼졌는지</td></tr></table>
@@ -151,6 +153,19 @@ page('terms/', '이용약관 | 떡상 레이더', '떡상 레이더 이용약관
 <li>서비스 내용은 사전 고지 후 변경되거나 중단될 수 있습니다.</li></ol><h2>English summary</h2><ol><li>Tteoksang Radar provides reference analytics based on public data obtained through YouTube API Services, without guaranteeing accuracy or results.</li><li>By using this service, users agree to be bound by the <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener">YouTube Terms of Service</a>.</li><li>Ratios and topic categories are calculated by Tteoksang Radar and are not provided or endorsed by YouTube.</li><li>Automated bulk requests or use that disrupts the service may be restricted.</li><li>Users are responsible for any unauthorized copying of others' titles, thumbnails or videos.</li></ol></div>""")
 
 
+# 가이드 글
+def _art_list(skip=''):
+    return '<ul class="alist">' + ''.join(f'<li><a href="/guide/{a[0]}/">{a[1]}</a></li>' for a in ARTICLES if a[0] != skip) + '</ul>'
+for slug, at, ad, ab in ARTICLES:
+    ld_a = {"@context": "https://schema.org", "@type": "Article", "headline": at, "description": ad, "inLanguage": "ko", "dateModified": "2026-12-08", "author": {"@type": "Organization", "name": "떡상 레이더"}, "publisher": {"@type": "Organization", "name": "떡상 레이더"}, "mainEntityOfPage": U + 'guide/' + slug + '/'}
+    page('guide/' + slug + '/', at + ' | 떡상 레이더', ad,
+         '<div class="doc art"><p class="crumb"><a href="/guide/">가이드</a> › 유튜브 노하우</p><h1>' + at + '</h1><p class="mut">떡상 레이더 · 2026년 12월 8일</p>' + ab +
+         '<div class="acta"><a class="pill dark" href="/">오늘의 떡상 보기</a><a class="pill" href="/search/">키워드 검색하기</a><a class="pill" href="/channel/">채널 분석하기</a></div>'
+         '<h2>다른 글</h2>' + _art_list(slug) + '</div>',
+         '<script type="application/ld+json">' + json.dumps(ld_a, ensure_ascii=False) + '</script>', 'guide',
+         '.art h2{margin-top:28px}.art ol,.art ul{padding-left:22px}.art li{margin:6px 0}.crumb{font-size:13px;color:var(--sub)}.crumb a{color:var(--sub)}.acta{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 6px}.alist li{margin:8px 0}')
+
+
 import shutil
 shutil.copytree(H + '/icons', OUT + '/icons', dirs_exist_ok=True)
 shutil.copy(H + '/sw.js', OUT + '/sw.js')
@@ -162,7 +177,7 @@ json.dump({"name": "떡상 알림기 - 실시간 떡상 영상 알림", "short_n
           open(OUT + '/manifest.webmanifest', 'w', encoding='utf-8'), ensure_ascii=False)
 open(OUT + '/favicon.svg', 'w').write(LOGO.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))
 open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\nSitemap: ' + U + 'sitemap.xml\n')
-open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{U}{p}</loc><lastmod>2026-12-07</lastmod></url>' for p in ['', 'hot/', 'search/', 'channels/', 'channel/', 'trending/', 'pro/', 'guide/', 'about/', 'privacy/', 'terms/']) + '</urlset>')
+open(OUT + '/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{U}{p}</loc><lastmod>2026-12-07</lastmod></url>' for p in ['', 'hot/', 'search/', 'channels/', 'channel/', 'trending/', 'pro/', 'guide/', 'about/', 'privacy/', 'terms/'] + ['guide/' + a[0] + '/' for a in ARTICLES]) + '</urlset>')
 if not PFX: open(OUT + '/CNAME', 'w').write(DOM + '\n')
 elif os.path.exists(OUT + '/CNAME'): os.remove(OUT + '/CNAME')
 if PFX:
