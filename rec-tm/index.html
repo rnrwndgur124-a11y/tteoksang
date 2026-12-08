@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>녹화용 재생</title>
+<style>
+html,body{margin:0;height:100%;background:#000;color:#fff;font:16px/1.5 "Malgun Gothic",sans-serif;overflow:hidden}
+body.playing{cursor:none}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#box{width:min(100vw,177.78vh);aspect-ratio:16/9;position:relative}
+#box iframe,#p{position:absolute;inset:0;width:100%;height:100%;border:0}
+#cover{position:fixed;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;padding:20px}
+#go{font:inherit;font-size:34px;font-weight:800;padding:24px 64px;border:0;border-radius:70px;background:#ff2d2d;color:#fff;cursor:pointer}
+.big{font-size:clamp(44px,8vw,120px);font-weight:900;line-height:1.1}
+.sub{color:#bbb;font-size:22px}
+</style></head><body>
+<div id="wrap"><div id="box"><div id="p"></div></div></div>
+<div id="cover"><div class="sub">녹화를 켠 다음 누르세요</div><button id="go" type="button">▶ 시작</button><div class="sub" id="st"></div></div>
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+{
+const VID='i99OHAacxbk';
+const SEG=[[1965,1985],[2062,2087],[2137,2152],[2330,2348],[3060,3078]];
+const PAD=1; // 앞뒤 1초 여유 (편집에서 잘라 냄)
+let P=null,ready=false,i=-1,busy=false,poll=0,fb=0,started=false;
+const cover=document.getElementById('cover'),st=document.getElementById('st'),go=document.getElementById('go');
+const show=h=>{cover.innerHTML=h;cover.style.display='flex'};
+window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('p',{videoId:VID,playerVars:{controls:0,rel:0,modestbranding:1,iv_load_policy:3,disablekb:1,playsinline:1,fs:0,cc_load_policy:0},
+ events:{onReady:()=>{ready=true},onStateChange:e=>{if(started&&e.data===YT.PlayerState.ENDED)next()},
+ onError:e=>{document.body.classList.remove('playing');show('<div class="big">재생 오류</div><div class="sub">녹화를 끄고 Claude에게 "오류 났다"고 말해 주세요 ('+e.data+')</div>')}}})};
+async function next(){
+ if(busy)return;busy=true;clearInterval(poll);clearTimeout(fb);i++;
+ show('');try{P.pauseVideo()}catch(_){}
+ await new Promise(r=>setTimeout(r,2000));
+ if(i>=SEG.length){
+  document.body.classList.remove('playing');
+  show('<div class="big" style="color:#ff3b3b">■ 지금 녹화 끄세요</div><div class="sub">끈 다음 Claude에게 "다 했다"고만 말해 주세요</div>');
+  return}
+ const [s,e]=SEG[i];
+ P.loadVideoById({videoId:VID,startSeconds:s-PAD,endSeconds:e+PAD});
+ setTimeout(()=>{cover.style.display='none';busy=false},700);
+ poll=setInterval(()=>{try{const t=P.getCurrentTime();if(t>=e+PAD-0.05&&t<e+PAD+8)next()}catch(_){}},200);
+ fb=setTimeout(()=>next(),(e-s+2*PAD+60)*1000);
+}
+go.onclick=()=>{
+ if(!ready){st.textContent='플레이어를 불러오는 중입니다. 2초 뒤 다시 눌러 주세요.';return}
+ started=true;
+ try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{})}catch(_){}
+ document.body.classList.add('playing');
+ try{P.unMute();P.setVolume(100)}catch(_){}
+ next()};
+}
+</script>
+</body></html>
