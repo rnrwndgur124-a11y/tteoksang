@@ -18,8 +18,8 @@ body.playing{cursor:none}
 <script>
 {
 const VID='i99OHAacxbk';
-const SEG=[[1965,1985],[2062,2087],[2137,2152],[2330,2348],[3060,3078]];
-const PAD=1; // 앞뒤 1초 여유 (편집에서 잘라 냄)
+const SEG=[[1965,1983],[2064,2084],[2137,2150],[2331,2345],[3061,3075]];
+const PAD=0.5; // 앞뒤 1초 여유 (편집에서 잘라 냄)
 let P=null,ready=false,i=-1,busy=false,poll=0,fb=0,started=false;
 const cover=document.getElementById('cover'),st=document.getElementById('st'),go=document.getElementById('go');
 const show=h=>{cover.innerHTML=h;cover.style.display='flex'};
